@@ -87,12 +87,23 @@ export function WorkTableScreen({ delegated = false, createdRow, lang = "en" }: 
   const localizedRows = sampleRows.map((row, index) => ({ ...row, title: ui.rows[index] }));
   const visibleCreatedRow = createdRow && (delegated ? !createdRow.assignee?.self : createdRow.assignee?.self) ? createdRow : null;
   const rows = visibleCreatedRow ? [visibleCreatedRow, ...localizedRows] : localizedRows;
+  const baseId = useId();
+  const [selected, setSelected] = useState(0);
+  const tabs: { label: string; tone?: "warning" }[] = [
+    { label: ui.upcoming },
+    { label: `${ui.overdue} (1)`, tone: "warning" },
+    { label: delegated ? ui.approval : ui.rework },
+    { label: ui.completed },
+    { label: ui.archived },
+  ];
   return <div className="min-h-[410px] p-3 sm:min-h-[470px] sm:p-5">
     <div className="mb-4 flex items-center justify-between gap-2 border-b border-line">
-      <div className="flex min-w-0 gap-4 overflow-x-auto text-xs whitespace-nowrap"><span className="border-b-2 border-brand py-3">{ui.upcoming}</span><span className="py-3 text-[#a4592d]">{ui.overdue} (1)</span><span className="py-3 text-ink-muted">{delegated ? ui.approval : ui.rework}</span><span className="py-3 text-ink-muted">{ui.completed}</span><span className="py-3 text-ink-muted">{ui.archived}</span></div>
+      <WorkTabs tabs={tabs} selected={selected} onSelect={setSelected} label={ui.workTabs} baseId={baseId} />
       <div aria-hidden="true" className="hidden shrink-0 items-center gap-3 text-ink-muted xl:flex"><Search className="size-3.5" /><SlidersHorizontal className="size-3.5" /><CalendarDays className="size-3.5" /><Plus className="size-3.5" /></div>
     </div>
-    <div role="region" aria-label={delegated ? ui.delegatedTable : ui.myWorkTable} tabIndex={0} className="overflow-x-auto rounded-xl border border-line bg-white">
+    {selected !== 0 ? <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${selected}`} tabIndex={0} className="rounded-xl border border-dashed border-line bg-white px-4 py-10 text-center text-xs text-ink-muted">{ui.emptyTab}</div> :
+    <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-0`} aria-describedby={`${baseId}-table-name`} tabIndex={0} className="overflow-x-auto rounded-xl border border-line bg-white">
+      <span id={`${baseId}-table-name`} className="sr-only">{delegated ? ui.delegatedTable : ui.myWorkTable}</span>
       <table className="w-full min-w-[560px] text-left text-xs">
         <thead className="border-b border-line text-[11px] font-normal text-ink-muted uppercase"><tr>{[ui.work, delegated ? ui.assignedTo : ui.assignedBy, ui.created, ui.due, ui.priority, ui.status, ui.files].map(label => <th scope="col" className="px-3 py-3 font-normal" key={label}>{label}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">
@@ -100,8 +111,57 @@ export function WorkTableScreen({ delegated = false, createdRow, lang = "en" }: 
           {rows.map((row, i) => <tr key={`${row.title}-${i}`} data-created-work={createdRow === row ? "" : undefined} className={createdRow === row ? "bg-brand-50" : undefined}><td className="max-w-[180px] px-3 py-4 leading-relaxed"><Flag className={cn("mr-2 inline size-3", i === 1 ? "fill-[#b95050] text-[#b95050]" : "text-ink-muted")} />{row.title}</td><td className="px-3 py-4"><span className="inline-flex items-center gap-1.5"><Avatar size="sm" person={delegated ? row.assignee ?? { name: row.name, initials: row.name[0] } : { name: ui.you, initials: "", self: true }} imageSrc={demoPortraits[delegated ? row.name : ui.you]} /><span>{delegated ? row.name : ui.you}</span></span></td><td className="px-3 py-4 whitespace-nowrap text-ink-muted">14/11/2026</td><td className="px-3 py-4 whitespace-nowrap text-ink-muted">{row.due}</td><td className="px-3 py-4 text-ink-muted">{ui.medium}</td><td className="px-3 py-4"><span className={cn("whitespace-nowrap rounded border border-line px-1.5 py-0.5 text-[10px]", row.status === "In progress" ? "bg-[#e8f0fa] text-[#305b83]" : "bg-sunken text-ink")}>{row.status === "In progress" ? ui.inProgress : ui.assigned}</span></td><td className="px-3 py-4 text-ink-muted">{i === 1 ? "1" : "-"}</td></tr>)}
         </tbody>
       </table>
-    </div>
+    </div>}
   </div>;
+}
+
+/**
+ * The work filters above the demo table, as an ARIA tablist: one tab in the Tab order (roving tabindex), arrows /
+ * Home / End move and select, and the strip keeps its horizontal scroll on narrow screens while the focused tab is
+ * scrolled into view (axe scrollable-region-focusable).
+ */
+function WorkTabs({ tabs, selected, onSelect, label, baseId }: { tabs: { label: string; tone?: "warning" }[]; selected: number; onSelect: (index: number) => void; label: string; baseId: string }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  function onKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    onSelect(next);
+    refs.current[next]?.focus();
+  }
+  return (
+    <div role="tablist" aria-label={label} className="flex min-w-0 gap-4 overflow-x-auto text-xs whitespace-nowrap">
+      {tabs.map((tab, index) => {
+        const isSelected = index === selected;
+        return (
+          <button
+            key={tab.label}
+            ref={(element) => { refs.current[index] = element; }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${index}`}
+            aria-selected={isSelected}
+            aria-controls={`${baseId}-panel`}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onSelect(index)}
+            onKeyDown={(event) => onKey(event, index)}
+            onFocus={(event) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
+            className={cn(
+              "shrink-0 border-b-2 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+              isSelected ? "border-brand text-ink" : "border-transparent hover:text-ink",
+              !isSelected && (tab.tone === "warning" ? "text-[#a4592d]" : "text-ink-muted"),
+            )}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 type DemoPhase = "typing" | "ready" | "processing" | "card" | "done";
