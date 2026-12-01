@@ -304,10 +304,18 @@ test("hero subject cycles between 'you' and 'your team'", async ({ page }) => {
   const line = page.locator("[data-swap-line]");
   await expect(line).toBeVisible();
   await expect(line.locator("[data-current-word]")).toHaveText("you");
-  // The word is typed since #5 (WordSwap: hold 2.8 s, delete, 0.5 s empty, type): "your team" is complete at
-  // about 4.9 s and holds until about 7.7 s.
-  await page.clock.runFor(6_000);
-  await expect(line.locator("[data-current-word]")).toHaveText("your team");
+  // The word is typed since #5 (WordSwap: hold 2.8 s, delete, 0.5 s empty, type): "your team" is complete after
+  // about 4.9 s and then holds 2.8 s. Each step is a timer set after React renders the previous one, so one big
+  // clock jump can outrun the renders; step the clock 200 ms at a time and read the word in between.
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(200);
+        return line.locator("[data-current-word]").textContent();
+      },
+      { timeout: 15_000, intervals: [0] },
+    )
+    .toBe("your team");
 });
 
 test("content slides in as it scrolls into view", async ({ page }) => {
