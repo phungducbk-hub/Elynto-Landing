@@ -2,6 +2,21 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { siteConfig } from "../src/config/site";
+import { STATS_CONSENT_KEY, STATS_CONSENT_YES } from "@/lib/stats/client";
+
+/**
+ * Statistics need the visitor's explicit choice since the consent controls (#6, a0c38c2): nothing is tracked
+ * until "Allow statistics". Tests that check tracking grant it once, before the page's scripts run, and leave any
+ * later choice alone (the Cookies page test turns it off).
+ */
+const allowStatistics = (page: import("@playwright/test").Page) =>
+  page.addInitScript(
+    ([key, yes]) => {
+      if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, yes);
+    },
+    [STATS_CONSENT_KEY, STATS_CONSENT_YES] as const,
+  );
+
 
 const SIGNUP_URL = siteConfig.signupUrl;
 const HERO_VISION = "The interface between you and work";
@@ -211,6 +226,7 @@ for (const lang of ["vi", "en"] as const) {
     });
 
     test("CTA clicks are pushed to the dataLayer", async ({ page }) => {
+      await allowStatistics(page);
       await page.goto(`/${lang}`);
       // Keep the page from leaving so the event can be inspected.
       await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault()));
@@ -288,8 +304,18 @@ test("hero subject cycles between 'you' and 'your team'", async ({ page }) => {
   const line = page.locator("[data-swap-line]");
   await expect(line).toBeVisible();
   await expect(line.locator("[data-current-word]")).toHaveText("you");
-  await page.clock.runFor(3_000);
-  await expect(line.locator("[data-current-word]")).toHaveText("your team");
+  // The word is typed since #5 (WordSwap: hold 2.8 s, delete, 0.5 s empty, type): "your team" is complete after
+  // about 4.9 s and then holds 2.8 s. Each step is a timer set after React renders the previous one, so one big
+  // clock jump can outrun the renders; step the clock 200 ms at a time and read the word in between.
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(200);
+        return line.locator("[data-current-word]").textContent();
+      },
+      { timeout: 15_000, intervals: [0] },
+    )
+    .toBe("your team");
 });
 
 test("content slides in as it scrolls into view", async ({ page }) => {
@@ -331,7 +357,7 @@ test.describe("footer and subpages", () => {
       await expect(footer.getByRole("heading", { name: heading })).toBeVisible();
     }
     const hrefs = await footer.locator("nav a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
-    expect(hrefs).toHaveLength(12);
+    expect(hrefs).toHaveLength(17); // the footer grew with the help and trust pages (#6)
     for (const href of hrefs) {
       for (const path of [href, href.replace(/^\/vi\//, "/en/")]) {
         const res = await request.get(path);
@@ -348,7 +374,7 @@ test.describe("footer and subpages", () => {
     await page.goto("/vi/privacy");
     await expect(page).toHaveTitle("Quyền riêng tư - Elynto");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/vi\/privacy$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quyền riêng tư trên website Elynto");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dữ liệu của bạn, mục đích rõ ràng."); // the privacy page heading since #6
     await expect(page.locator("footer").getByRole("link", { name: "Quyền riêng tư" }).first()).toHaveAttribute("aria-current", "page");
 
     await page.locator("footer").getByRole("combobox").selectOption("en");
@@ -377,4 +403,98 @@ test.describe("footer and subpages", () => {
       expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     });
   }
+});
+
+test.describe("UTM forwarding to the app", () => {
+  const CAMPAIGN = "utm_source=test&utm_medium=manual&utm_campaign=kiemtra";
+
+  /** Stand-in for the app: records where each click goes and never reaches the real app. */
+  async function stubApp(page: Page) {
+    const leaving: string[] = [];
+    await page.route(/^https:\/\/(beta|app)\.elynto\.io\//, async (route) => {
+      leaving.push(route.request().url());
+      await route.fulfill({ status: 200, contentType: "text/html", body: "<p>app</p>" });
+    });
+    return leaving;
+  }
+
+  /** As if the visitor chose "Allow statistics" earlier (the site's own versioned consent value). */
+  async function allowStatistics(page: Page) {
+    await page.addInitScript(() => window.localStorage.setItem("elynto-stats-consent", "v1:yes"));
+  }
+
+  async function leftWith(leaving: string[]) {
+    await expect.poll(() => leaving.length).toBeGreaterThan(0);
+    const url = new URL(leaving[0]);
+    expect(url.origin + url.pathname).toBe(new URL(SIGNUP_URL).origin + new URL(SIGNUP_URL).pathname);
+    return Object.fromEntries(url.searchParams);
+  }
+
+  test("with statistics allowed, the first campaign touch is kept and added to the sign-up link; click ids are not", async ({
+    page,
+  }) => {
+    const leaving = await stubApp(page);
+    await allowStatistics(page);
+    await page.goto(`/vi?${CAMPAIGN}&fbclid=abc`);
+    const stored = await page.evaluate(() => window.localStorage.getItem("ely_attr"));
+    expect(JSON.parse(stored ?? "{}")).toMatchObject({
+      utm_source: "test",
+      utm_medium: "manual",
+      utm_campaign: "kiemtra",
+      landing: "/vi",
+    });
+    expect(stored).not.toContain("fbclid");
+
+    // A later campaign never replaces the first touch.
+    await page.goto("/vi?utm_source=other");
+    const signup = page.getByRole("link", { name: copy.vi.cta }).filter({ visible: true }).first();
+    await expect(signup).toHaveAttribute("href", SIGNUP_URL);
+    await signup.click();
+    expect(await leftWith(leaving)).toEqual({
+      utm_source: "test",
+      utm_medium: "manual",
+      utm_campaign: "kiemtra",
+      landing: "/vi",
+    });
+  });
+
+  test("without a statistics choice nothing is stored, and the link carries only this page's campaign", async ({
+    page,
+  }) => {
+    const leaving = await stubApp(page);
+    await page.goto(`/vi?${CAMPAIGN}&fbclid=abc`, { referer: "https://l.facebook.com/" });
+    expect(await page.evaluate(() => window.localStorage.getItem("ely_attr"))).toBeNull();
+    await page.getByRole("link", { name: copy.vi.cta }).filter({ visible: true }).first().click();
+    expect(await leftWith(leaving)).toEqual({ utm_source: "test", utm_medium: "manual", utm_campaign: "kiemtra" });
+  });
+
+  test("a click made before the page's JavaScript has loaded still carries the campaign", async ({ page }) => {
+    const leaving = await stubApp(page);
+    // Hold back every script chunk until after the click, so the page is not hydrated when it is clicked.
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let waiting = 0;
+    await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, async (route) => {
+      waiting += 1;
+      await held;
+      await route.continue().catch(() => {});
+    });
+    try {
+      await page.goto(`/vi?${CAMPAIGN}`, { waitUntil: "domcontentloaded" });
+      expect(waiting).toBeGreaterThan(0);
+      await page.getByRole("link", { name: copy.vi.cta }).first().click();
+      expect(await leftWith(leaving)).toEqual({ utm_source: "test", utm_medium: "manual", utm_campaign: "kiemtra" });
+    } finally {
+      release();
+    }
+  });
+
+  test("without a campaign the sign-up link is left exactly as it is", async ({ page }) => {
+    const leaving = await stubApp(page);
+    await allowStatistics(page);
+    await page.goto("/en");
+    await page.getByRole("link", { name: copy.en.cta }).filter({ visible: true }).first().click();
+    await expect.poll(() => leaving.length).toBeGreaterThan(0);
+    expect(leaving[0]).toBe(SIGNUP_URL);
+  });
 });

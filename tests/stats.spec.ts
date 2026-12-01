@@ -6,6 +6,21 @@ import type { StatsEvent } from "@/lib/stats/types";
 import { findRedisCredentials, getStatsStore } from "@/lib/stats/store";
 import { describeUserAgent, isBot } from "@/lib/stats/user-agent";
 import { createServer } from "node:http";
+import { STATS_CONSENT_KEY, STATS_CONSENT_YES } from "@/lib/stats/client";
+
+/**
+ * Statistics need the visitor's explicit choice since the consent controls (#6, a0c38c2): nothing is tracked
+ * until "Allow statistics". Tests that check tracking grant it once, before the page's scripts run, and leave any
+ * later choice alone (the Cookies page test turns it off).
+ */
+const allowStatistics = (page: import("@playwright/test").Page) =>
+  page.addInitScript(
+    ([key, yes]) => {
+      if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, yes);
+    },
+    [STATS_CONSENT_KEY, STATS_CONSENT_YES] as const,
+  );
+
 
 const PASSWORD = process.env.STATS_PASSWORD ?? "elynto-test";
 
@@ -93,14 +108,16 @@ test.describe("stats: counting rules", () => {
   test("incoming events are validated and stripped down", () => {
     const context = { userAgent: "Mozilla/5.0 (Windows NT 10.0) Chrome/129.0 Safari/537.36", country: "VN", host: "elynto.io", now: Date.parse("2026-10-04T18:30:00Z") };
     const event = toStatsEvent(
-      { type: "pageview", visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi?utm_source=x", referrer: "https://www.facebook.com/some/post", isNewVisitor: true },
+      { type: "pageview", consentVersion: 1, visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi?utm_source=x", referrer: "https://www.facebook.com/some/post", isNewVisitor: true },
       context,
     );
     // 18:30 UTC is already the next day in Vietnam.
     expect(event).toMatchObject({ day: "2026-10-05", path: "/vi", referrer: "facebook.com", country: "VN", device: "desktop", isNewVisitor: true });
-    expect(toStatsEvent({ type: "pageview", visitor: "x", visit: "visit-a1", path: "/vi" }, context)).toBeNull();
-    expect(toStatsEvent({ type: "cta", visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi", cta: "other" }, context)).toBeNull();
-    expect(toStatsEvent({ type: "pageview", visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi", referrer: "https://elynto.io/en" }, context)?.referrer).toBeUndefined();
+    // Without the consent version (the tracker sends it only after "Allow statistics") nothing is recorded.
+    expect(toStatsEvent({ type: "pageview", visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi" }, context)).toBeNull();
+    expect(toStatsEvent({ type: "pageview", consentVersion: 1, visitor: "x", visit: "visit-a1", path: "/vi" }, context)).toBeNull();
+    expect(toStatsEvent({ type: "cta", consentVersion: 1, visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi", cta: "other" }, context)).toBeNull();
+    expect(toStatsEvent({ type: "pageview", consentVersion: 1, visitor: "visitor-aaaa", visit: "visit-a1", path: "/vi", referrer: "https://elynto.io/en" }, context)?.referrer).toBeUndefined();
   });
 
   test("date ranges resolve from presets and custom dates", () => {
@@ -174,6 +191,7 @@ test.describe("stats: Upstash Redis", () => {
 test.describe("stats: collection and dashboard", () => {
   test("page views and trial clicks are sent, and show up on the password-protected dashboard", async ({ page, isMobile }) => {
     // Playwright can't read sendBeacon bodies; without it the tracker falls back to fetch, which it can.
+    await allowStatistics(page);
     await page.addInitScript(() => Object.defineProperty(navigator, "sendBeacon", { value: undefined }));
     const pageview = page.waitForRequest((r) => r.url().endsWith("/api/collect") && r.postDataJSON()?.type === "pageview");
     await page.goto("/vi");
@@ -212,11 +230,13 @@ test.describe("stats: collection and dashboard", () => {
 
   test("turning statistics off on the Cookies page stops collection", async ({ page }) => {
     const before: string[] = [];
+    await allowStatistics(page);
     page.on("request", (r) => r.url().endsWith("/api/collect") && before.push(r.url()));
     await page.goto("/vi/cookies");
     await expect.poll(() => before.length).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Không ghi nhận lượt truy cập của tôi" }).click();
-    await expect(page.getByText("Đã tắt. Lượt truy cập từ trình duyệt này không được ghi nhận.")).toBeVisible();
+    await page.getByRole("button", { name: "Tắt thống kê" }).click(); // the Cookies page control since #6
+    // Since #6 the same status also shows in the privacy choices panel: either one confirms it.
+    await expect(page.getByText("Đã tắt. Lượt truy cập từ trình duyệt này không được ghi nhận.").first()).toBeVisible();
 
     const sent: string[] = [];
     page.on("request", (r) => r.url().endsWith("/api/collect") && sent.push(r.url()));
