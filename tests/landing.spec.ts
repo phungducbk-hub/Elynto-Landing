@@ -144,6 +144,8 @@ for (const lang of ["vi", "en"] as const) {
       expect(image.headers()["content-type"]).toBe("image/png");
     });
 
+    // The demo screen's tabpanel holds the work filters' own tabpanel (an ARIA tablist since the a11y fix), so
+    // "the screen panel" below is the first tabpanel in the demo.
     test("demo controls and 'see it in action' work", async ({ page }) => {
       await page.goto(`/${lang}`);
       await page.locator('a[data-track-location="hero"][data-track-cta="see_demo"]').click();
@@ -151,11 +153,11 @@ for (const lang of ["vi", "en"] as const) {
 
       const demo = page.locator("#demo");
       await demo.getByRole("tab", { name: lang === "vi" ? "Việc của tôi" : "My Work", exact: true }).click();
-      await expect(demo.getByRole("tabpanel")).toContainText(lang === "vi" ? "Người giao" : "Assigned by");
+      await expect(demo.getByRole("tabpanel").first()).toContainText(lang === "vi" ? "Người giao" : "Assigned by");
       await demo.getByRole("tab", { name: lang === "vi" ? "Việc của tôi" : "My Work", exact: true }).press("ArrowRight");
       await expect(demo.getByRole("tab", { name: lang === "vi" ? "Việc đã giao" : "Delegated", exact: true })).toBeFocused();
-      await expect(demo.getByRole("tabpanel")).toContainText(lang === "vi" ? "Giao cho" : "Assigned to");
-      await expect(demo.getByRole("tabpanel")).toContainText(lang === "vi" ? "Chờ duyệt" : "Approval");
+      await expect(demo.getByRole("tabpanel").first()).toContainText(lang === "vi" ? "Giao cho" : "Assigned to");
+      await expect(demo.getByRole("tabpanel").first()).toContainText(lang === "vi" ? "Chờ duyệt" : "Approval");
     });
 
     test("sending creates a sample task, shows loading, and replay clears it", async ({ page }) => {
@@ -180,14 +182,14 @@ for (const lang of ["vi", "en"] as const) {
       await page.clock.install();
       await page.goto(`/${lang}`);
       const demo = page.locator("#demo");
-      await demo.getByRole("tabpanel").scrollIntoViewIfNeeded();
+      await demo.getByRole("tabpanel").first().scrollIntoViewIfNeeded();
       await expect(demo).toHaveAttribute("data-demo-running", "true");
       await page.clock.runFor(6_500);
       await expect(demo.locator("[data-work-card]")).toBeVisible();
       await expect(demo.locator("[data-created-work]")).toHaveCount(0);
       await page.clock.runFor(5_000);
       await expect(demo.locator("[data-created-work]")).toHaveCount(1);
-      await expect(demo.getByRole("tabpanel")).toContainText(lang === "vi" ? "Giao cho" : "Assigned to");
+      await expect(demo.getByRole("tabpanel").first()).toContainText(lang === "vi" ? "Giao cho" : "Assigned to");
       await expect(demo.getByRole("tab", { name: lang === "vi" ? "Việc đã giao" : "Delegated", exact: true })).toHaveAttribute("aria-selected", "true");
       await expect(demo.locator("[data-created-work] img")).toHaveAttribute("src", /demo-avatars/);
       await demo.getByRole("tab", { name: lang === "vi" ? "Việc của tôi" : "My Work", exact: true }).click();
@@ -223,6 +225,36 @@ for (const lang of ["vi", "en"] as const) {
       const third = project.getByRole("tab").nth(2);
       await expect(third).toHaveAttribute("aria-selected", "true");
       await expect(third).toBeFocused();
+    });
+
+    test("the work filters are a keyboard tablist that scrolls the selected filter into view", async ({ page }) => {
+      await page.goto(`/${lang}`);
+      const demo = page.locator("#demo");
+      await demo.getByRole("tab", { name: lang === "vi" ? "Việc của tôi" : "My Work", exact: true }).click();
+      const filters = demo.getByRole("tablist", { name: lang === "vi" ? "Lọc công việc" : "Filter work" });
+      const tabs = filters.getByRole("tab");
+      await expect(tabs).toHaveCount(5);
+      // Roving tabindex: only the selected filter is in the Tab order.
+      await expect(filters.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+      const first = tabs.first();
+      await expect(first).toHaveAttribute("aria-selected", "true");
+      await first.focus();
+      await first.press("End");
+      const last = tabs.last();
+      await expect(last).toBeFocused();
+      await expect(last).toHaveAttribute("aria-selected", "true");
+      await expect(last).toBeInViewport();
+      const panel = demo.locator(`#${await last.getAttribute("aria-controls")}`);
+      await expect(panel).toHaveRole("tabpanel");
+      await expect(panel).toHaveAttribute("aria-labelledby", (await last.getAttribute("id"))!);
+      await last.press("ArrowRight");
+      await expect(first).toBeFocused();
+      await first.press("ArrowLeft");
+      await expect(last).toBeFocused();
+      await last.press("Home");
+      await expect(first).toBeFocused();
+      await expect(first).toHaveAttribute("aria-selected", "true");
+      await expect(panel).toContainText(lang === "vi" ? "Người giao" : "Assigned by");
     });
 
     test("CTA clicks are pushed to the dataLayer", async ({ page }) => {
@@ -334,7 +366,7 @@ test("requested typing, automatic cards and gentle reveals work with reduced-mot
   await page.clock.install();
   await page.goto("/vi");
   const demo = page.locator("#demo");
-  await demo.getByRole("tabpanel").scrollIntoViewIfNeeded();
+  await demo.getByRole("tabpanel").first().scrollIntoViewIfNeeded();
   await expect(demo).toHaveAttribute("data-demo-running", "true");
   await page.clock.runFor(900);
   const partial = await demo.locator("[data-demo-typed]").innerText();
