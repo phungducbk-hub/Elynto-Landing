@@ -2,6 +2,21 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { siteConfig } from "../src/config/site";
+import { STATS_CONSENT_KEY, STATS_CONSENT_YES } from "@/lib/stats/client";
+
+/**
+ * Statistics need the visitor's explicit choice since the consent controls (#6, a0c38c2): nothing is tracked
+ * until "Allow statistics". Tests that check tracking grant it once, before the page's scripts run, and leave any
+ * later choice alone (the Cookies page test turns it off).
+ */
+const allowStatistics = (page: import("@playwright/test").Page) =>
+  page.addInitScript(
+    ([key, yes]) => {
+      if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, yes);
+    },
+    [STATS_CONSENT_KEY, STATS_CONSENT_YES] as const,
+  );
+
 
 const SIGNUP_URL = siteConfig.signupUrl;
 const HERO_VISION = "The interface between you and work";
@@ -211,6 +226,7 @@ for (const lang of ["vi", "en"] as const) {
     });
 
     test("CTA clicks are pushed to the dataLayer", async ({ page }) => {
+      await allowStatistics(page);
       await page.goto(`/${lang}`);
       // Keep the page from leaving so the event can be inspected.
       await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault()));
@@ -288,7 +304,9 @@ test("hero subject cycles between 'you' and 'your team'", async ({ page }) => {
   const line = page.locator("[data-swap-line]");
   await expect(line).toBeVisible();
   await expect(line.locator("[data-current-word]")).toHaveText("you");
-  await page.clock.runFor(3_000);
+  // The word is typed since #5 (WordSwap: hold 2.8 s, delete, 0.5 s empty, type): "your team" is complete at
+  // about 4.9 s and holds until about 7.7 s.
+  await page.clock.runFor(6_000);
   await expect(line.locator("[data-current-word]")).toHaveText("your team");
 });
 
@@ -331,7 +349,7 @@ test.describe("footer and subpages", () => {
       await expect(footer.getByRole("heading", { name: heading })).toBeVisible();
     }
     const hrefs = await footer.locator("nav a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
-    expect(hrefs).toHaveLength(12);
+    expect(hrefs).toHaveLength(17); // the footer grew with the help and trust pages (#6)
     for (const href of hrefs) {
       for (const path of [href, href.replace(/^\/vi\//, "/en/")]) {
         const res = await request.get(path);
@@ -348,7 +366,7 @@ test.describe("footer and subpages", () => {
     await page.goto("/vi/privacy");
     await expect(page).toHaveTitle("Quyền riêng tư - Elynto");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/vi\/privacy$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quyền riêng tư trên website Elynto");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dữ liệu của bạn, mục đích rõ ràng."); // the privacy page heading since #6
     await expect(page.locator("footer").getByRole("link", { name: "Quyền riêng tư" }).first()).toHaveAttribute("aria-current", "page");
 
     await page.locator("footer").getByRole("combobox").selectOption("en");
