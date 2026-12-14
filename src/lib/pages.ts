@@ -11,7 +11,7 @@ export const featurePageKeys = [
   "collaboration",
 ] as const;
 
-export const infoPageKeys = ["help-center", "getting-started", "writing-tasks", "faq", "about", "contact", "security", "terms", "privacy", "cookies", "cancellation"] as const;
+export const infoPageKeys = ["help-center", "getting-started", "writing-tasks", "faq", "about", "contact", "security", "terms", "privacy", "cookies", "cancellation", "pricing", "refund-policy"] as const;
 
 export type FeaturePageKey = (typeof featurePageKeys)[number];
 export type InfoPageKey = (typeof infoPageKeys)[number];
@@ -19,7 +19,7 @@ export type PageKey = FeaturePageKey | InfoPageKey;
 
 export type PageGroup = "product" | "resources" | "company" | "legal";
 
-/** Footer columns, in order. Each page belongs to exactly one. */
+/** Footer columns, in order. Pricing and the Refund Policy are linked from the footer's bottom row instead. */
 export const pageGroups: { id: PageGroup; pages: PageKey[] }[] = [
   { id: "product", pages: [...featurePageKeys] },
   { id: "resources", pages: ["help-center", "getting-started", "writing-tasks", "faq"] },
@@ -36,7 +36,7 @@ export function isInfoPage(key: string): key is InfoPageKey {
 }
 
 export function groupOf(key: PageKey): PageGroup {
-  return pageGroups.find((group) => group.pages.includes(key))!.id;
+  return pageGroups.find((group) => group.pages.includes(key))?.id ?? "legal";
 }
 
 /** Path after the locale, without a leading slash. */

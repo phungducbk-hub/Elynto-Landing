@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import type { PagesDictionary } from "@/content/pages/types";
 import type { Dictionary } from "@/content/types";
 import type { Locale } from "@/lib/i18n";
+import { isLegalPageReady } from "@/lib/legal/docs";
 import { pageGroups, pagePath, type PageKey } from "@/lib/pages";
 import { LanguageSwitch } from "./LanguageSwitch";
 
@@ -97,14 +98,17 @@ export function SiteFooter({ lang, dict, pages, vision, signupUrl, loginUrl, cur
             © {year} {footer.rights}
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ul aria-label={footer.legalLabel} className="flex gap-5 text-sm">
-              {(["terms", "privacy"] as const).map((key) => (
-                <li key={key}>
-                  <a href={href(key)} aria-current={key === current ? "page" : undefined} {...track(key)} className={`inline-flex min-h-11 items-center ${linkClass}`}>
-                    {pages[key].navLabel}
-                  </a>
-                </li>
-              ))}
+            <ul aria-label={footer.legalLabel} className="flex flex-wrap gap-x-5 text-sm">
+              {/* Pricing and the legal pages (LEGAL-PAGES directive §2); the Refund Policy once its text is published. */}
+              {(["pricing", "terms", "refund-policy", "privacy"] as const)
+                .filter((key) => key !== "refund-policy" || isLegalPageReady(key))
+                .map((key) => (
+                  <li key={key}>
+                    <a href={href(key)} aria-current={key === current ? "page" : undefined} {...track(key)} className={`inline-flex min-h-11 items-center ${linkClass}`}>
+                      {footer.legalLinks[key]}
+                    </a>
+                  </li>
+                ))}
             </ul>
             <PrivacyPreferences copy={getPrivacyCopy(lang)} stats={dict.subpage.stats} cookies={dict.subpage.cookies} policyHref={href("cookies")} />
             <LanguageSwitch current={lang} label={footer.languageLabel} location="footer" />

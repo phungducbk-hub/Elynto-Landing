@@ -20,6 +20,7 @@ export const en: Dictionary = {
     benefits: "Benefits",
     howItWorks: "How it works",
     faq: "FAQ",
+    pricing: "Pricing",
     login: "Log in",
     startTrial: "Start free trial",
     openMenu: "Open menu",
@@ -519,6 +520,7 @@ export const en: Dictionary = {
       legal: "Legal",
     },
     legalLabel: "Legal",
+    legalLinks: { pricing: "Pricing", terms: "Terms", "refund-policy": "Refund Policy", privacy: "Privacy" },
   },
   subpage: {
     breadcrumbLabel: "Breadcrumb",

@@ -20,6 +20,7 @@ export const vi: Dictionary = {
     benefits: "Lợi ích",
     howItWorks: "Cách hoạt động",
     faq: "Câu hỏi thường gặp",
+    pricing: "Bảng giá",
     login: "Đăng nhập",
     startTrial: "Dùng thử miễn phí",
     openMenu: "Mở menu",
@@ -520,6 +521,7 @@ export const vi: Dictionary = {
       legal: "Pháp lý",
     },
     legalLabel: "Thông tin pháp lý",
+    legalLinks: { pricing: "Bảng giá", terms: "Điều khoản", "refund-policy": "Chính sách hoàn tiền", privacy: "Chính sách bảo mật" },
   },
   subpage: {
     breadcrumbLabel: "Đường dẫn",

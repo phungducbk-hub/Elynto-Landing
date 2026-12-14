@@ -1,6 +1,7 @@
 import type { PagesDictionary } from "./types";
 import { guidesVi } from "./trust/guides-vi";
 import { trustVi } from "./trust/vi";
+import { legalPagesVi } from "./legal";
 
 /**
  * Subpage copy. Describes only what the product references or the brief confirm; nothing about
@@ -182,4 +183,4 @@ const existingPages = {
 
 } satisfies Partial<PagesDictionary>;
 
-export const vi: PagesDictionary = { ...existingPages, ...trustVi, ...guidesVi };
+export const vi: PagesDictionary = { ...existingPages, ...trustVi, ...guidesVi, ...legalPagesVi };

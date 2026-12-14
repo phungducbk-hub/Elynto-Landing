@@ -59,6 +59,7 @@ export type Dictionary = {
     benefits: string;
     howItWorks: string;
     faq: string;
+    pricing: string;
     login: string;
     startTrial: string;
     openMenu: string;
@@ -260,6 +261,8 @@ export type Dictionary = {
     languageLabel: string;
     groups: Record<PageGroup, string>;
     legalLabel: string;
+    /** The footer's bottom-row links (LEGAL-PAGES directive §2). */
+    legalLinks: { pricing: string; terms: string; "refund-policy": string; privacy: string };
   };
   subpage: {
     breadcrumbLabel: string;

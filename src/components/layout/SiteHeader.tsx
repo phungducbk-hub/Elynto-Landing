@@ -18,16 +18,19 @@ type Props = {
   homePath?: string;
 };
 
-export function SiteHeader({ nav, signupUrl, loginUrl, homePath = "" }: Props) {
+export function SiteHeader({ lang, nav, signupUrl, loginUrl, homePath = "" }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   const links = [
-    { id: "benefits", label: nav.benefits },
-    { id: "how-it-works", label: nav.howItWorks },
-    { id: "faq", label: nav.faq },
-  ].map((link) => ({ ...link, href: `${homePath}#${link.id}` }));
+    ...[
+      { id: "benefits", label: nav.benefits },
+      { id: "how-it-works", label: nav.howItWorks },
+      { id: "faq", label: nav.faq },
+    ].map((link) => ({ ...link, href: `${homePath}#${link.id}` })),
+    { id: "pricing", label: nav.pricing, href: `/${lang}/pricing` },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);

@@ -12,11 +12,18 @@ const { en } = require('../../src/content/pages/en.ts');
 const { vi } = require('../../src/content/pages/vi.ts');
 
 test('all footer links and contextual guide links resolve to complete pages in both languages', () => {
+  // Pricing and the Refund Policy (LEGAL-PAGES directive) are linked from the footer's bottom row, not a column.
+  const legalLine = ['pricing', 'refund-policy'];
   assert.equal(new Set(pageGroups.flatMap(group => group.pages)).size, 17);
-  assert.equal(pageGroups.flatMap(group => group.pages).length, allPageKeys.length);
+  assert.equal(pageGroups.flatMap(group => group.pages).length + legalLine.length, allPageKeys.length);
   for (const pages of [vi, en]) {
     assert.deepEqual(Object.keys(pages).sort(), [...allPageKeys].sort());
     for (const key of allPageKeys) {
+      if (legalLine.includes(key)) {
+        // Their text comes from the CEO's files (src/content/legal); only the names live here.
+        assert.ok(pages[key].title && pages[key].navLabel, key);
+        continue;
+      }
       assert.ok(pages[key].title && pages[key].description && pages[key].navLabel, key);
       assert.ok(pagePath(key));
       if (key !== 'faq') assert.ok(pages[key].sections.length, key);
@@ -33,6 +40,6 @@ test('policy versions and functional controls are consistent across both locales
     for (const key of ['terms', 'privacy', 'cookies', 'cancellation']) assert.equal(pages[key].updatedAt, '2026-11-17');
     assert.deepEqual(pages.cookies.sections.filter(section => section.action).map(section => section.action).sort(), ['clearLanguage', 'statsOptOut']);
     assert.equal(pages.contact.sections.filter(section => section.emailSubject).length, 3);
-    for (const key of ['pricing', 'status', 'changelog']) assert.equal(pages[key], undefined);
+    for (const key of ['status', 'changelog']) assert.equal(pages[key], undefined);
   }
 });
