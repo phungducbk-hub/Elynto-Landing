@@ -207,7 +207,7 @@ export function LegalView({ lang, pageKey, doc }: { lang: Locale; pageKey: Legal
             <ol className="mt-3 space-y-1">
               {sections.map((section, index) => (
                 <li key={section.heading}>
-                  <a href={`#${sectionId(index)}`} className="flex min-h-11 scroll-mt-24 items-center rounded-lg py-2 text-sm leading-relaxed text-ink-muted hover:text-brand">
+                  <a href={`#${sectionId(index)}`} className="flex min-h-11 scroll-mt-24 scroll-mb-2 items-center rounded-lg py-2 text-sm leading-relaxed text-ink-muted hover:text-brand">
                     {section.heading}
                   </a>
                 </li>

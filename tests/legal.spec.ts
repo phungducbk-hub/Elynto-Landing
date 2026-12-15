@@ -125,18 +125,30 @@ test.describe("legal pages and pricing", () => {
     }
   });
 
-  test("the contents list stays within a laptop screen and its focused links stay visible", async ({ page, isMobile }) => {
+  test("the contents list stays within a laptop screen and each focused item shows its whole focus ring", async ({ page, isMobile }) => {
     test.skip(isMobile, "the list is sticky only on wide screens");
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto("/vi/terms");
-    await page.locator("#section-7").scrollIntoViewIfNeeded();
-    const nav = page.getByRole("navigation", { name: "Mục lục trang" });
-    expect(await nav.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(720);
-    const last = nav.getByRole("link").last();
-    await last.focus();
-    const box = await last.evaluate((el) => el.getBoundingClientRect().toJSON());
-    expect(box.top).toBeGreaterThanOrEqual(0);
-    expect(box.bottom).toBeLessThanOrEqual(720);
+    for (const [width, height, path, name] of [[1280, 720, "/vi/terms", "Mục lục trang"], [1024, 768, "/en/terms", "On this page"], [1280, 720, "/vi/privacy", "Mục lục trang"]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await page.locator("#section-7").scrollIntoViewIfNeeded();
+      const nav = page.getByRole("navigation", { name });
+      expect(await nav.evaluate((el) => el.getBoundingClientRect().bottom), path).toBeLessThanOrEqual(height);
+      const links = nav.getByRole("link");
+      await links.first().focus();
+      for (let i = 0; i < (await links.count()); i++) {
+        if (i > 0) await page.keyboard.press("Tab");
+        // The ring is a 2px outline 3px outside the link: all of it must be inside the list's visible area.
+        const clip = await links.nth(i).evaluate((a) => {
+          const box = a.getBoundingClientRect();
+          const nav = a.closest("nav")!;
+          const top = nav.getBoundingClientRect().top + nav.clientTop; // the list's scroll area, inside its border
+          return { top: box.top - 5 - top, bottom: top + nav.clientHeight - (box.bottom + 5), focused: document.activeElement === a };
+        });
+        expect(clip.focused, `${path} item ${i + 1}`).toBe(true);
+        expect(clip.top, `${path} item ${i + 1} top`).toBeGreaterThanOrEqual(0);
+        expect(clip.bottom, `${path} item ${i + 1} bottom`).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 
   test("the directive's Vietnamese routes redirect to the site's /vi pages", async ({ request }) => {

@@ -17,7 +17,7 @@ export const legalValues: Record<Locale, Record<string, string | null>> = {
     VN_REFUND_DAYS: "7",
     ZOHO_REGION: "Hoa Kỳ",
     LANDING_COOKIES:
-      "**Trên elynto.io:** cookie `elynto-lang` (1 năm) ghi nhớ ngôn ngữ bạn chọn. Bộ nhớ trình duyệt lưu `elynto-lang` (bản sao lựa chọn ngôn ngữ), `elynto-stats-consent` (lựa chọn của bạn về thống kê) và, nếu bạn từ chối thống kê, `elynto-stats-optout` (ghi nhận việc từ chối, đến khi bạn đổi lựa chọn). Chỉ khi bạn cho phép thống kê: `elynto-vid` (mã trình duyệt ngẫu nhiên, đến khi bạn xóa), `elynto-visit` (hết hạn sau 30 phút không hoạt động) và `ely_attr` (thẻ chiến dịch, trang đến đầu tiên và tên miền trang giới thiệu của lần truy cập đầu tiên, 30 ngày). Website không tải script hay nội dung nhúng của bên thứ ba. Cookie `elynto_stats` (30 ngày) chỉ dùng khi chủ website đăng nhập trang thống kê nội bộ.",
+      "**Trên elynto.io:** cookie `elynto-lang` (1 năm) ghi nhớ ngôn ngữ bạn chọn. Bộ nhớ trình duyệt lưu `elynto-lang` (bản sao lựa chọn ngôn ngữ), `elynto-stats-consent` (lựa chọn của bạn về thống kê) và, nếu bạn từ chối thống kê, `elynto-stats-optout` (ghi nhận việc từ chối, đến khi bạn đổi lựa chọn). Chỉ khi bạn cho phép thống kê: `elynto-vid` (mã trình duyệt ngẫu nhiên, đến khi bạn xóa), `elynto-visit` (lượt truy cập hiện tại; lượt mới bắt đầu sau 30 phút không hoạt động) và `ely_attr` (thẻ chiến dịch, trang đến đầu tiên và tên miền trang giới thiệu của lần đầu bạn đến từ một liên kết chiến dịch, 30 ngày). Website không tải script hay nội dung nhúng của bên thứ ba. Cookie `elynto_stats` (30 ngày) chỉ dùng khi chủ website đăng nhập trang thống kê nội bộ.",
   },
   en: {
     LEGAL_NAME: "Phùng Xuân Đức",
@@ -28,6 +28,6 @@ export const legalValues: Record<Locale, Record<string, string | null>> = {
     VN_REFUND_DAYS: "7",
     ZOHO_REGION: "United States",
     LANDING_COOKIES:
-      "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (expires after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page.",
+      "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (the current visit; a new one starts after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit from a campaign link, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page.",
   },
 };

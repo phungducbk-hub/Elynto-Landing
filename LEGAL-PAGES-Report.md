@@ -44,27 +44,38 @@ What elynto.io sets today, checked in the code and in a browser:
   - `elynto-stats-optout`: written when the visitor refuses statistics, removed when they allow them.
 - **Only after "Allow statistics":**
   - `elynto-vid`: a random browser ID, kept until cleared;
-  - `elynto-visit`: expires after 30 minutes without activity;
-  - `ely_attr`: the first visit's `utm_*` tags, landing page and referring domain, 30 days.
+  - `elynto-visit`: the current visit; a new visit starts after 30 minutes without activity;
+  - `ely_attr`: written only for a visit from a link with `utm_*` tags. It keeps the first such visit's tags, landing page and referring domain for 30 days.
 - **Cookie `elynto_stats`, 30 days:** only for the site owner signing in to the private `/stats` page.
 - **Scripts and embeds:** no third-party scripts or embeds. Fonts are self-hosted.
 
-The review found that the text the CEO approved left out `elynto-stats-optout` and described `ely_attr` as holding only the campaign tags. Both are now corrected. An automated test checks that every cookie and storage key the site actually writes is named on both Privacy pages.
+The review found three problems in the text the CEO approved, now corrected:
+- it left out `elynto-stats-optout`;
+- it described `ely_attr` as holding only the campaign tags;
+- it described `elynto-visit` loosely.
+
+An automated test checks that every cookie and storage key a visitor's browser gets (statistics on and off, language switch) is named on both Privacy pages. `elynto_stats`, which only the owner's `/stats` sign-in sets, is named but not exercised by that test.
 
 The bullet as now published in Privacy §8:
-- **EN:** "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (expires after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page."
-- **VI:** "**Trên elynto.io:** cookie `elynto-lang` (1 năm) ghi nhớ ngôn ngữ bạn chọn. Bộ nhớ trình duyệt lưu `elynto-lang` (bản sao lựa chọn ngôn ngữ), `elynto-stats-consent` (lựa chọn của bạn về thống kê) và, nếu bạn từ chối thống kê, `elynto-stats-optout` (ghi nhận việc từ chối, đến khi bạn đổi lựa chọn). Chỉ khi bạn cho phép thống kê: `elynto-vid` (mã trình duyệt ngẫu nhiên, đến khi bạn xóa), `elynto-visit` (hết hạn sau 30 phút không hoạt động) và `ely_attr` (thẻ chiến dịch, trang đến đầu tiên và tên miền trang giới thiệu của lần truy cập đầu tiên, 30 ngày). Website không tải script hay nội dung nhúng của bên thứ ba. Cookie `elynto_stats` (30 ngày) chỉ dùng khi chủ website đăng nhập trang thống kê nội bộ."
+- **EN:** "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (the current visit; a new one starts after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit from a campaign link, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page."
+- **VI:** "**Trên elynto.io:** cookie `elynto-lang` (1 năm) ghi nhớ ngôn ngữ bạn chọn. Bộ nhớ trình duyệt lưu `elynto-lang` (bản sao lựa chọn ngôn ngữ), `elynto-stats-consent` (lựa chọn của bạn về thống kê) và, nếu bạn từ chối thống kê, `elynto-stats-optout` (ghi nhận việc từ chối, đến khi bạn đổi lựa chọn). Chỉ khi bạn cho phép thống kê: `elynto-vid` (mã trình duyệt ngẫu nhiên, đến khi bạn xóa), `elynto-visit` (lượt truy cập hiện tại; lượt mới bắt đầu sau 30 phút không hoạt động) và `ely_attr` (thẻ chiến dịch, trang đến đầu tiên và tên miền trang giới thiệu của lần đầu bạn đến từ một liên kết chiến dịch, 30 ngày). Website không tải script hay nội dung nhúng của bên thứ ba. Cookie `elynto_stats` (30 ngày) chỉ dùng khi chủ website đăng nhập trang thống kê nội bộ."
 
 ## How the texts are shown
 
-Every word of the 8 files is shown as written, in the same order. An automated word-by-word comparison of the live pages against the files confirms this. The only differences are these presentation choices:
+Every word of the 8 texts below their front matter is shown as written, in the same order. An automated word-by-word comparison of the live pages against the files confirms this. The front matter (`title`, `slug`, `updated`, and pricing's `note_for_builder`) is not shown. Its `updated` date feeds the sitemap; the Pricing pages show no date because their texts have none. The only other differences are these presentation choices:
 
 1. **Pricing builder notes:**
    - "Button on each plan: …" / "Nút ở mỗi gói: …" is an instruction, so it is not shown as text. Its bold words ("Start free 14-day trial" / "Dùng thử miễn phí 14 ngày") are the label of the trial button under each plan. The buttons go to the existing sign-up page and keep the `utm_*` parameters, as the note asks (tested).
    - "Note under the table: " / "Dòng ghi chú dưới bảng: " is removed. The rest of the note is shown in small italics under the table.
 2. **Pricing table:** shown as a table on wide screens and as one card per plan on phones, with the same rows and values.
-3. **"Last updated" line:** same words, shown small, like the "Last updated" line of the site's other legal pages.
-4. **Footer line:** the directive writes it as "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật". It follows the footer's existing link style, with spacing between links instead of a "·". support@elynto.io was already in the footer, under the logo.
+3. **"Last updated" line:**
+   - same words, in the small size and colour of the site's other "Last updated" lines;
+   - the label keeps the text's bold;
+   - the line stays where the text puts it, under the title.
+4. **Footer line:**
+   - The directive writes it as "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật". It follows the footer's existing link style, with spacing between links instead of a "·".
+   - This bottom row already had Terms and Privacy links, labelled "Điều khoản sử dụng / Terms of service" and "Quyền riêng tư / Privacy". They now use the directive's labels.
+   - support@elynto.io was already in the footer, under the logo.
 5. **Header:** the existing nav gets one more link, "Bảng giá" / "Pricing", in the same style (also in the mobile menu).
 
 No typos found in the 8 files. No em or en dash.
@@ -90,13 +101,13 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - No tax code (MST) or business registration number appears anywhere. Vietnamese e-commerce rules may expect one, and possibly a Ministry of Industry and Trade notice; check with an adviser.
 4. **Privacy §8 and §2 versus how the website works.**
    - §8 starts "We use only the cookies we need", then lists statistics that run only with consent.
-   - It calls `ely_attr` "a first-party campaign cookie". On elynto.io it is browser storage, and only with consent; the cookie of that name belongs to the app.
+   - It calls `ely_attr` "A first-party campaign cookie (`ely_attr`, 30 days)". On elynto.io it is browser storage, and only with consent; the cookie of that name belongs to the app.
    - §2 gives "legitimate interest" as the basis for usage data and marketing source. On elynto.io both run only on consent. Vietnam's personal data law relies mainly on consent; check with an adviser.
 5. **Missing website facts in Privacy.**
-   - Upstash (Redis), which stores the website statistics, is not in the provider table.
+   - Upstash (Redis) is not in the provider table. It stores the website statistics once connected to the project, which the CEO said was done.
    - The statistics retention (up to 400 days, also stated on the still-live Cookies page) is not given, while §5 says logs are kept "normally no longer than 12 months".
    - The visitor's country, taken from the IP via Vercel, is not mentioned.
-   - Either add these, or approve a code change that sets statistics retention to 365 days.
+   - Either add these, or approve setting `STATS_RETENTION_DAYS=365` on Vercel, so the 12-month statement holds.
 6. **`beta.elynto.io`.** The trial buttons and the app are on a "beta" host. Paddle expects a product that is live and on sale, so be ready to explain this, or move to `app.elynto.io` before submitting.
 
 ### B. Consistency between the texts
@@ -105,7 +116,10 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - Pricing, Terms §4 and Refund say the data stays available in read-only mode.
    - Privacy §5 deletes files after 90 days or 12 months, and workspaces after 12 or 24 months.
    - Terms never mentions these periods.
-2. **"Automatic renewal" with VND bank transfer.** A VietQR transfer must be made each time, so a VND plan cannot renew by itself. The 7-day grace period and "cancel renewal" read ambiguously for VND.
+2. **Automatic renewal with VND bank transfer.**
+   - Terms says plans "tự gia hạn" / "renew automatically".
+   - A VietQR transfer must be made each time, so a VND plan cannot renew by itself.
+   - The 7-day grace period and the Pricing FAQ's "Hủy gia hạn" (EN "Turn off renewal") read ambiguously for VND.
 3. **VND refund rules.**
    - The 7-day window covers only the first payment of a new plan.
    - Bullet 3 then refers to "the refund window above" for renewals, seats and credit packs, which bullet 1 does not cover. "Cancelling" a credit pack is unclear.
@@ -115,12 +129,17 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - Pricing says "30 workspace đầu tiên"; Terms says "30 paying workspaces … may get".
    - Neither says which billing interval it applies to or the price after 12 months.
    - EN Terms mentions it; EN Pricing does not.
+   - VND also has a 6-month interval and seat discounts (5% from 10 seats, 10% from 25) that the USD page neither offers nor mentions.
 5. **AI processing.**
    - Privacy's "AI requests" row covers only what you type or say.
-   - Summaries and planning also send task, chat and meeting context; the Security page says so.
+   - The Security page says Elynto "may send the request and the relevant task, project or conversation context to the model provider".
+   - Meeting summaries presumably send meeting content too.
    - Terms §7 mentions "transcriptions", but Privacy names OpenAI only for voice commands.
    - "We do not use your content to train AI models" depends on the providers' API terms (DeepSeek, OpenAI). Please confirm.
-6. **Liability cap.** "The amount you paid us": USD customers pay Paddle, so this could be read as zero. Suggested: "paid for the Service (directly or through Paddle)". No court is named.
+6. **Liability cap (EN only).**
+   - EN says "the amount you paid us"; USD customers pay Paddle, so this could be read as zero. Suggested: "paid for the Service (directly or through Paddle)".
+   - The VI text already says "đã trả cho Dịch vụ".
+   - Neither text names a court.
 7. **Tax and receipts.**
    - EN says prices exclude taxes; VND pages say nothing about VAT (Vietnamese rules generally expect listed prices to include tax).
    - Terms promises a "biên nhận" (receipt); Privacy speaks of "hóa đơn" (invoices).
@@ -129,14 +148,14 @@ The developer may not change the CEO's words or the existing pages, so these nee
 
 1. **Yearly totals:** yearly prices are monthly equivalents per seat; the amount charged per year ($144, …) never appears. Paddle compares the site with its catalogue.
 2. **Pricing FAQ:** "Our database is in Singapore" is true, but other providers process data elsewhere (Privacy §3).
-3. **Privacy email subject:** Privacy says the subject is "Privacy" / "Bảo mật"; the Contact page says "Privacy request" / "Yêu cầu quyền riêng tư". "Bảo mật" also means security.
+3. **Privacy email subject:** Privacy says subject "Privacy" / tiêu đề "Bảo mật"; the Contact page says "Privacy request" / "Yêu cầu quyền riêng tư". "Bảo mật" also means security.
 4. **Duplicate footer labels:**
    - the Legal column keeps "Điều khoản sử dụng" and "Quyền riêng tư";
    - the new bottom line says "Điều khoản" and "Chính sách bảo mật" for the same pages;
    - the home FAQ says "Chính sách quyền riêng tư";
    - renaming them would change existing labels.
 5. **Effective date:** set to 15/12/2026, the day the values were given. If production ships later, the date (and the sitemap date) should be that day.
-6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published on 3 pages.
+6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published in 3 documents (6 pages).
 7. **EU/UK:** for EU/UK buyers, no EU/UK representative and no transfer safeguards for China (DeepSeek) and the US are named. Low risk for Paddle.
 8. **Spelling style:** the texts use British spelling ("e-mail", "organisation") while the rest of the site uses "email", "organization".
 
@@ -151,7 +170,7 @@ The developer may not change the CEO's words or the existing pages, so these nee
 - **Sitemap:** `src/app/sitemap.ts`, with `lastmod` 2026-12-15.
 - **Redirects:** `next.config.ts`.
 - **Header:** `src/components/layout/SiteHeader.tsx`, adding "Bảng giá / Pricing".
-- **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá, Điều khoản, Chính sách hoàn tiền, Chính sách bảo mật".
+- **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật" (shown as spaced links).
 - **Labels:** `src/content/{vi,en}.ts`, `src/content/types.ts`, `src/content/pages/{vi,en,legal}.ts`, `src/lib/pages.ts`.
 - **Tests:**
   - new: `tests/legal.spec.ts`, `tests/unit/legal.test.cjs`;
@@ -164,31 +183,35 @@ The trial buttons carry the same consent-gated click tracking as the site's othe
 
 ## Checks
 
+These checks ran on a local production build of the branch, because the preview link cannot be opened from the build machine.
+
 | Check | Result |
 | --- | --- |
 | 8 pages at 1440 and 390 | No horizontal scroll. Wide tables scroll inside their own frame on phones. On phones the plan table becomes one card per plan. Screenshots: see the files sent with the preview. |
-| Existing pages, before and after | Pixel comparison of the home page (VI, EN, 1440 and 390) against main. The only changes are the header's new "Bảng giá / Pricing" link and the footer's bottom line, which wraps to 2 lines on phones. The other differing pixels are the hero's moving particle background, which also differs between two screenshots of the unchanged page. |
+| Existing pages, before and after | Pixel comparison of the home page (VI, EN, 1440 and 390) against main. The only changes are the header's new "Bảng giá / Pricing" link and the footer's bottom line, which wraps to 2 lines on Vietnamese phones. The other differing pixels are the hero's moving particle background, which also differs between two screenshots of the unchanged page. |
 | Word for word | Live pages compared with the 8 files, word by word (see "How the texts are shown"). The TS copies are byte-identical to the files. |
 | Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
 | Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes) returns 200. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
 | No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
 | Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15. |
 | UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
-| Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, focused items stay visible, and links into the other language are marked with their language. |
+| Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, with each focused item's whole focus ring visible (tested item by item). Links into the other language are marked with their language. As on the site's existing pages, an in-text link or a tall table can scroll partly under the sticky header when reached with the keyboard. |
 | Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
-| Test suites | 164 end-to-end tests (desktop 1440 and mobile) and 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. |
+| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. |
 | HTTPS | Served by Vercel over HTTPS. The preview link could not be opened from the build machine, so please confirm when opening it. |
 
 ### Independent review
 
-Before the preview was sent, 4 independent reviewers checked the build: word-for-word fidelity, the directive's rules, links and layout, and content consistency. 4 skeptics then tried to refute each finding. Fixed as a result:
+Before the preview was sent, 4 independent reviewers checked the build: word-for-word fidelity, the directive's rules, links and layout, and content consistency. 4 skeptics then tried to refute each finding. A second pair then checked the fixes and this report. Fixed as a result:
 - the cookie text (see above);
-- the contents list running past the screen on 13-inch laptops;
+- the contents list running past the screen on 13-inch laptops, then the clipped focus ring inside it;
 - a duplicate landmark in the pricing table;
 - the "Legal" crumb on the Pricing page;
 - the language of cross-language links;
 - the "Last updated" line style;
-- the meta descriptions, which were the "Last updated" line.
+- the page title, now taken from the text's own heading;
+- the trial buttons, which no longer send a per-plan tracking property;
+- several statements in this report.
 
 The rest is listed above for the CEO.
 
