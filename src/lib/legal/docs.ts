@@ -2,6 +2,10 @@ import { pricing_en } from "@/content/legal/pricing.en";
 import { pricing_vi } from "@/content/legal/pricing.vi";
 import { privacy_en } from "@/content/legal/privacy.en";
 import { privacy_vi } from "@/content/legal/privacy.vi";
+import { refund_en } from "@/content/legal/refund.en";
+import { refund_vi } from "@/content/legal/refund.vi";
+import { terms_en } from "@/content/legal/terms.en";
+import { terms_vi } from "@/content/legal/terms.vi";
 import { legalValues } from "@/content/legal/values";
 import type { Locale } from "@/lib/i18n";
 import { parseBlocks, plainText, splitFrontMatter, type Block } from "./markdown";
@@ -10,14 +14,11 @@ import { parseBlocks, plainText, splitFrontMatter, type Block } from "./markdown
 export const legalKeys = ["pricing", "terms", "refund-policy", "privacy"] as const;
 export type LegalKey = (typeof legalKeys)[number];
 
-/**
- * The CEO's source texts. Terms and the Refund Policy have not been received yet (null): until they are,
- * /terms keeps its current page and /refund-policy does not exist.
- */
+/** The CEO's source texts (src/content/legal), one per page and language. */
 const sources: Record<LegalKey, Record<Locale, string> | null> = {
   pricing: { vi: pricing_vi, en: pricing_en },
-  terms: null,
-  "refund-policy": null,
+  terms: { vi: terms_vi, en: terms_en },
+  "refund-policy": { vi: refund_vi, en: refund_en },
   privacy: { vi: privacy_vi, en: privacy_en },
 };
 
@@ -49,14 +50,28 @@ export function getLegalDoc(key: LegalKey, lang: Locale): LegalDoc | null {
   if (filled.includes("{{")) return null;
 
   const blocks = parseBlocks(filled);
-  const firstParagraph = blocks.find((block) => block.type === "p");
   const updated = fill(meta.updated ?? "", lang);
+  // The meta description is the page's first paragraph, skipping a "**Last updated:** <date>" line.
+  const intro = blocks
+    .flatMap((block) => (block.type === "p" ? [plainText(block.lines.join(" "))] : []))
+    .find((text) => !(updated && text.endsWith(updated) && text.length < updated.length + 30));
   return {
     title: meta.title ?? "",
     updated: updated && !updated.includes("{{") ? updated : undefined,
-    description: firstParagraph?.type === "p" ? plainText(firstParagraph.lines.join(" ")) : "",
+    description: intro ? wholeSentences(intro, 200) : "",
     blocks,
   };
+}
+
+/** As many whole sentences of the text as fit in `max` characters (at least the first). */
+function wholeSentences(text: string, max: number) {
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  let out = sentences[0];
+  for (const sentence of sentences.slice(1)) {
+    if (out.length + 1 + sentence.length > max) break;
+    out += ` ${sentence}`;
+  }
+  return out;
 }
 
 /** Published in both languages, so links to it work everywhere. */

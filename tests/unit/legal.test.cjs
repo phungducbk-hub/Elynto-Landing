@@ -24,7 +24,12 @@ const sources = {
   'pricing.vi': require('../../src/content/legal/pricing.vi.ts').pricing_vi,
   'privacy.en': require('../../src/content/legal/privacy.en.ts').privacy_en,
   'privacy.vi': require('../../src/content/legal/privacy.vi.ts').privacy_vi,
+  'terms.en': require('../../src/content/legal/terms.en.ts').terms_en,
+  'terms.vi': require('../../src/content/legal/terms.vi.ts').terms_vi,
+  'refund.en': require('../../src/content/legal/refund.en.ts').refund_en,
+  'refund.vi': require('../../src/content/legal/refund.vi.ts').refund_vi,
 };
+const docKeys = { pricing: 'pricing', terms: 'terms', refund: 'refund-policy', privacy: 'privacy' };
 
 test('the texts contain no em or en dash', () => {
   for (const [name, text] of Object.entries(sources)) assert.ok(!/[–—]/.test(text), name);
@@ -44,23 +49,40 @@ test('every pricing number is shown exactly as in the source table', () => {
   assert.ok(sources['pricing.vi'].includes('| Trả theo tháng | 199.000 ₫ | 149.000 ₫ | 259.000 ₫ |'));
 });
 
-test('a page with an unanswered placeholder is not published, and filling every value publishes it', () => {
-  assert.ok(isLegalPageReady('pricing'));
-  assert.equal(isLegalPageReady('refund-policy'), false);
-  const unanswered = Object.entries(legalValues.en).filter(([, value]) => value === null).map(([name]) => name);
-  if (unanswered.length) assert.equal(getLegalDoc('privacy', 'en'), null);
-
-  const saved = JSON.parse(JSON.stringify(legalValues));
-  try {
-    for (const lang of ['en', 'vi']) for (const name of Object.keys(legalValues[lang])) legalValues[lang][name] ??= `TEST_${name}`;
+test('every page is published in both languages with every placeholder filled', () => {
+  // The "## " headings of each source file (the Vietnamese pricing adds Founding and seat discounts).
+  const sections = { pricing: { en: 5, vi: 7 }, terms: { en: 14, vi: 14 }, 'refund-policy': { en: 4, vi: 4 }, privacy: { en: 11, vi: 11 } };
+  for (const key of Object.values(docKeys)) {
+    assert.ok(isLegalPageReady(key), key);
     for (const lang of ['en', 'vi']) {
-      const doc = getLegalDoc('privacy', lang);
-      assert.ok(doc, lang);
-      assert.ok(!JSON.stringify(doc).includes('{{'));
-      assert.equal(doc.blocks.filter(block => block.type === 'h2').length, 11);
-      assert.equal(doc.blocks.filter(block => block.type === 'table').length, 2);
+      const doc = getLegalDoc(key, lang);
+      assert.ok(!JSON.stringify(doc).includes('{{'), `${key}.${lang}`);
+      assert.equal(doc.blocks.filter(block => block.type === 'h2').length, sections[key][lang], `${key}.${lang}`);
     }
+  }
+  assert.equal(getLegalDoc('privacy', 'en').blocks.filter(block => block.type === 'table').length, 2);
+  assert.equal(getLegalDoc('terms', 'vi').updated, '15/12/2026');
+  assert.equal(getLegalDoc('refund-policy', 'en').updated, '15 December 2026');
+});
+
+test('the shown words are the source words with only the placeholders replaced', () => {
+  for (const [file, key] of Object.entries(docKeys)) {
+    for (const lang of ['en', 'vi']) {
+      const { body } = splitFrontMatter(sources[`${file}.${lang}`]);
+      const filled = body.replace(/\{\{([A-Z_]+)\}\}/g, (_, name) => legalValues[lang][name]);
+      assert.deepEqual(getLegalDoc(key, lang).blocks, parseBlocks(filled), `${file}.${lang}`);
+    }
+  }
+});
+
+test('an unanswered placeholder takes its pages offline', () => {
+  const saved = legalValues.en.PHONE;
+  try {
+    legalValues.en.PHONE = null;
+    assert.equal(getLegalDoc('terms', 'en'), null);
+    assert.equal(isLegalPageReady('refund-policy'), false);
+    assert.ok(getLegalDoc('pricing', 'en'), 'pricing has no PHONE placeholder');
   } finally {
-    for (const lang of ['en', 'vi']) Object.assign(legalValues[lang], saved[lang]);
+    legalValues.en.PHONE = saved;
   }
 });

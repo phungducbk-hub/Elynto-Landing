@@ -3,9 +3,24 @@ import { expect, test } from "@playwright/test";
 import { siteConfig } from "@/config/site";
 
 const pricing = {
-  vi: { title: "Bảng giá - Elynto", h1: "Bảng giá", button: "Dùng thử miễn phí 14 ngày", prices: ["199.000 ₫", "149.000 ₫", "259.000 ₫", "129.000 ₫", "449.000 ₫"], footer: ["Bảng giá", "Điều khoản", "Chính sách bảo mật"], header: "Bảng giá" },
-  en: { title: "Pricing - Elynto", h1: "Pricing", button: "Start free 14-day trial", prices: ["$15", "$12", "$20", "$10", "$16", "$6", "$19"], footer: ["Pricing", "Terms", "Privacy"], header: "Pricing" },
+  vi: { title: "Bảng giá - Elynto", h1: "Bảng giá", button: "Dùng thử miễn phí 14 ngày", prices: ["199.000 ₫", "149.000 ₫", "259.000 ₫", "129.000 ₫", "449.000 ₫"], footer: ["Bảng giá", "Điều khoản", "Chính sách hoàn tiền", "Chính sách bảo mật"], header: "Bảng giá" },
+  en: { title: "Pricing - Elynto", h1: "Pricing", button: "Start free 14-day trial", prices: ["$15", "$12", "$20", "$10", "$16", "$6", "$19"], footer: ["Pricing", "Terms", "Refund Policy", "Privacy"], header: "Pricing" },
 } as const;
+
+const legal = {
+  vi: [
+    { path: "/vi/terms", title: "Điều khoản sử dụng - Elynto", h1: "Điều khoản sử dụng", sections: 14, text: ["Phùng Xuân Đức", "phường Dương Nội - Ha Noi - Viet Nam", "+84949908456", "15/12/2026"] },
+    { path: "/vi/refund-policy", title: "Chính sách hoàn tiền - Elynto", h1: "Chính sách hoàn tiền", sections: 4, text: ["Trong vòng 7 ngày kể từ lần thanh toán đầu tiên", "+84949908456", "15/12/2026"] },
+    { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", "15/12/2026"] },
+  ],
+  en: [
+    { path: "/en/terms", title: "Terms of Service - Elynto", h1: "Terms of Service", sections: 14, text: ["Phùng Xuân Đức", "phường Dương Nội - Ha Noi - Viet Nam", "+84949908456", "15 December 2026"] },
+    { path: "/en/refund-policy", title: "Refund Policy - Elynto", h1: "Refund Policy", sections: 4, text: ["Within 7 days of the first payment", "+84949908456", "15 December 2026"] },
+    { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", "15 December 2026"] },
+  ],
+} as const;
+
+const allPages = ["/vi/pricing", "/en/pricing", ...legal.vi.map((p) => p.path), ...legal.en.map((p) => p.path)];
 
 test.describe("legal pages and pricing", () => {
   for (const lang of ["vi", "en"] as const) {
@@ -36,13 +51,46 @@ test.describe("legal pages and pricing", () => {
       await expect(nav.getByRole("link", { name: t.header })).toHaveAttribute("href", `/${lang}/pricing`);
     });
 
-    test(`/${lang}/pricing has no serious accessibility violations`, async ({ page }) => {
-      await page.goto(`/${lang}/pricing`);
-      await page.evaluate(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", "")));
-      const results = await new AxeBuilder({ page }).analyze();
-      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    for (const doc of legal[lang]) {
+      test(`${doc.path} shows the text with its values, a contents list and wide tables that scroll inside`, async ({ page }) => {
+        await page.goto(doc.path);
+        await expect(page).toHaveTitle(doc.title);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(doc.h1);
+        await expect(page.locator("main article h2")).toHaveCount(doc.sections);
+        await expect(page.getByRole("navigation", { name: lang === "vi" ? "Mục lục trang" : "On this page" }).getByRole("link")).toHaveCount(doc.sections);
+        for (const text of doc.text) await expect(page.locator("main")).toContainText(text);
+        expect(await page.content()).not.toContain("{{");
+        expect(await page.content()).not.toMatch(/[–—]/);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+        await expect(page.locator("meta[name=description]")).toHaveAttribute("content", /.{40,}/);
+      });
+    }
+
+    test(`/${lang}: every link inside the legal pages and pricing works`, async ({ page, request }) => {
+      const internal = new Set<string>();
+      const external = new Set<string>();
+      for (const path of [`/${lang}/pricing`, ...legal[lang].map((p) => p.path)]) {
+        await page.goto(path);
+        for (const href of await page.locator("main a[href]").evaluateAll((links) => links.map((a) => a.getAttribute("href")!))) {
+          if (href.startsWith("/")) internal.add(href.split("#")[0]);
+          else if (/^https?:/.test(href)) external.add(href);
+        }
+      }
+      for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
+      // Outside links are checked by address here (the test machine may have no internet access).
+      for (const href of external) expect(["https://paddle.net", "https://www.paddle.com/legal/checkout-buyer-terms", siteConfig.signupUrl], href).toContain(href);
+      expect([...external]).toEqual(expect.arrayContaining(["https://paddle.net", "https://www.paddle.com/legal/checkout-buyer-terms"]));
     });
+
+    for (const path of [`/${lang}/pricing`, ...legal[lang].map((p) => p.path)]) {
+      test(`${path} has no serious accessibility violations`, async ({ page }) => {
+        await page.goto(path);
+        await page.evaluate(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", "")));
+        const results = await new AxeBuilder({ page }).analyze();
+        const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+        expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+      });
+    }
   }
 
   test("the directive's Vietnamese routes redirect to the site's /vi pages", async ({ request }) => {
@@ -51,14 +99,13 @@ test.describe("legal pages and pricing", () => {
       expect(res.status(), from).toBe(307);
       expect(res.headers().location, from).toBe(to);
     }
-    // Links inside the pricing texts.
-    expect((await request.get("/bang-gia")).status()).toBe(200);
-    expect((await request.get("/en/pricing")).status()).toBe(200);
+    // The Vietnamese texts link with these routes: each lands on its page.
+    for (const from of ["/bang-gia", "/dieu-khoan", "/chinh-sach-bao-mat", "/chinh-sach-hoan-tien"]) expect((await request.get(from)).status(), from).toBe(200);
   });
 
-  test("no published page shows a placeholder", async ({ request }) => {
-    for (const path of ["/vi/pricing", "/en/pricing", "/vi/privacy", "/en/privacy", "/vi/terms", "/en/terms"]) {
-      expect(await (await request.get(path)).text(), path).not.toContain("{{");
-    }
+  test("no published page shows a placeholder, and the sitemap dates them", async ({ request }) => {
+    for (const path of allPages) expect(await (await request.get(path)).text(), path).not.toContain("{{");
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const path of allPages) expect(sitemap, path).toMatch(new RegExp(`${path}</loc>(?:(?!</url>)[\\s\\S])*<lastmod>2026-12-15</lastmod>`));
   });
 });

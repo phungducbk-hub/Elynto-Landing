@@ -404,9 +404,9 @@ test.describe("footer and subpages", () => {
 
   test("a subpage has its own metadata and keeps its path when switching language", async ({ page }) => {
     await page.goto("/vi/privacy");
-    await expect(page).toHaveTitle("Quyền riêng tư - Elynto");
+    await expect(page).toHaveTitle("Chính sách bảo mật - Elynto"); // the CEO's Privacy Policy since the legal pages
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/vi\/privacy$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dữ liệu của bạn, mục đích rõ ràng."); // the privacy page heading since #6
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chính sách bảo mật");
     await expect(page.locator("footer").getByRole("link", { name: "Quyền riêng tư" }).first()).toHaveAttribute("aria-current", "page");
 
     await page.locator("footer").getByRole("combobox").selectOption("en");
