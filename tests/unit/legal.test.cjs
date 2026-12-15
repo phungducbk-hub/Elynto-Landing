@@ -75,6 +75,15 @@ test('the shown words are the source words with only the placeholders replaced',
   }
 });
 
+test("each page's title is the text's own heading", () => {
+  for (const [file, key] of Object.entries(docKeys)) {
+    for (const lang of ['en', 'vi']) {
+      const heading = sources[`${file}.${lang}`].match(/^# (.+)$/m)[1];
+      assert.equal(getLegalDoc(key, lang).title, heading, `${file}.${lang}`);
+    }
+  }
+});
+
 test('an unanswered placeholder takes its pages offline', () => {
   const saved = legalValues.en.PHONE;
   try {

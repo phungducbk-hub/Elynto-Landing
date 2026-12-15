@@ -1,18 +1,17 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (14/12/2026): partly done, preview only.**
+**Status (15/12/2026): all 8 pages built, on a Preview deployment only.** Nothing has been merged into main or deployed to production. Production waits for the CEO's explicit OK on this preview.
 
 | Page | State |
 | --- | --- |
-| Pricing (VI, EN) | Built from the CEO's files, live on the preview. |
-| Privacy Policy (VI, EN) | Built and tested, **held back** until the placeholders are answered. Until then `/vi/privacy` and `/en/privacy` keep their current page. |
-| Terms of Service, Refund Policy | **Not built: `terms.vi.md`, `terms.en.md`, `refund.vi.md` and `refund.en.md` were not received.** `/vi/terms` and `/en/terms` keep their current page; `/vi/refund-policy` and `/en/refund-policy` do not exist yet. |
-
-No production deploy has been made. Production waits for the CEO's explicit OK.
+| Pricing (VI, EN) | Built from the CEO's files. |
+| Terms of Service (VI, EN) | Built from the CEO's files. Replaces the old Terms page at the same address. |
+| Refund Policy (VI, EN) | Built from the CEO's files. New page. |
+| Privacy Policy (VI, EN) | Built from the CEO's files. Replaces the old Privacy page at the same address. |
 
 ## Routes
 
-The site already serves every page under `/vi/...` and `/en/...`, and its language switch keeps the path. The new pages follow that scheme. The directive's Vietnamese routes redirect to them (307, so they can be changed later).
+The site already serves every page under `/vi/...` and `/en/...`, and its language switch keeps the path, so the new pages follow that scheme. The directive's Vietnamese routes redirect to them (307, so they can still be changed). The Vietnamese texts link with those short routes, exactly as written.
 
 | Page | Vietnamese | English | Directive route (redirect) |
 | --- | --- | --- | --- |
@@ -21,95 +20,180 @@ The site already serves every page under `/vi/...` and `/en/...`, and its langua
 | Chính sách hoàn tiền / Refund Policy | `/vi/refund-policy` | `/en/refund-policy` | `/chinh-sach-hoan-tien` → `/vi/refund-policy` |
 | Chính sách bảo mật / Privacy Policy | `/vi/privacy` | `/en/privacy` | `/chinh-sach-bao-mat` → `/vi/privacy` |
 
-## Placeholders still needed from the CEO
+## Placeholder values used
 
-Pages showing `{{` are never published. The site checks this automatically: a page whose text still has an unanswered placeholder keeps its current version, or does not exist.
+All values are in one file, `src/content/legal/values.ts`. A page whose text would still show `{{` is never published; this is checked automatically.
 
-| Placeholder | Needed for | Value |
-| --- | --- | --- |
-| `{{LEGAL_NAME}}` | Privacy (and presumably Terms, Refund) | waiting |
-| `{{ADDRESS}}` | Privacy | waiting |
-| `{{PHONE}}` | Privacy | waiting |
-| `{{EFFECTIVE_DATE}}` | Privacy; Pricing's sitemap `lastmod` | waiting (dd/MM/yyyy in VI, d MMMM yyyy in EN) |
-| `{{VN_REFUND_DAYS}}` | Refund Policy (file not received) | waiting; the CTO recommends 7 |
-| `{{ZOHO_REGION}}` | Privacy, provider table | waiting |
-| `{{LANDING_COOKIES}}` | Privacy §8 | filled by this session, see below |
+| Placeholder | VI | EN | Note |
+| --- | --- | --- | --- |
+| `{{LEGAL_NAME}}` | Phùng Xuân Đức | Phùng Xuân Đức | As given. |
+| `{{ADDRESS}}` | phường Dương Nội - Ha Noi - Viet Nam | phường Dương Nội - Ha Noi - Viet Nam | As given, see point A2. |
+| `{{PHONE}}` | +84949908456 | +84949908456 | As given. |
+| `{{EFFECTIVE_DATE}}` | 15/12/2026 | 15 December 2026 | In the directive's formats. If production ships on a later day, change it to that day (see point C5). |
+| `{{VN_REFUND_DAYS}}` | 7 | 7 | The texts already say "ngày" / "days". |
+| `{{ZOHO_REGION}}` | Hoa Kỳ | United States | Named like the other US rows of the same table (Clerk, OpenAI). |
+| `{{LANDING_COOKIES}}` | see below | see below | Written by the developer. **Changed after the CEO's OK, please re-approve.** |
 
-All values go in one file: `src/content/legal/values.ts`.
+## Cookie inventory and the `{{LANDING_COOKIES}}` text (please re-approve)
 
-## Cookie inventory for `{{LANDING_COOKIES}}`
-
-What elynto.io sets today, checked in the code:
+What elynto.io sets today, checked in the code and in a browser:
 - **Cookie `elynto-lang`, 1 year:** the language the visitor chose.
 - **Browser storage (localStorage):**
   - `elynto-lang`: a copy of the language choice;
   - `elynto-stats-consent`: the statistics choice;
-  - `elynto-stats-optout`: set when the visitor turns statistics off.
+  - `elynto-stats-optout`: written when the visitor refuses statistics, removed when they allow them.
 - **Only after "Allow statistics":**
   - `elynto-vid`: a random browser ID, kept until cleared;
-  - `elynto-visit`: expires after 30 minutes of inactivity;
-  - `ely_attr`: the first campaign's `utm_*` tags, landing path and referring host, 30 days.
+  - `elynto-visit`: expires after 30 minutes without activity;
+  - `ely_attr`: the first visit's `utm_*` tags, landing page and referring domain, 30 days.
 - **Cookie `elynto_stats`, 30 days:** only for the site owner signing in to the private `/stats` page.
-- **Scripts and embeds:** no third-party scripts or embeds. Fonts are self-hosted; all scripts are the site's own.
+- **Scripts and embeds:** no third-party scripts or embeds. Fonts are self-hosted.
 
-The text put in for the placeholder (VI and EN) is in `src/content/legal/values.ts`. **Please review its wording before the Privacy Policy goes live.**
+The review found that the text the CEO approved left out `elynto-stats-optout` and described `ely_attr` as holding only the campaign tags. Both are now corrected. An automated test checks that every cookie and storage key the site actually writes is named on both Privacy pages.
 
-## Points found in the content (reported, not changed)
+The bullet as now published in Privacy §8:
+- **EN:** "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (expires after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page."
+- **VI:** "**Trên elynto.io:** cookie `elynto-lang` (1 năm) ghi nhớ ngôn ngữ bạn chọn. Bộ nhớ trình duyệt lưu `elynto-lang` (bản sao lựa chọn ngôn ngữ), `elynto-stats-consent` (lựa chọn của bạn về thống kê) và, nếu bạn từ chối thống kê, `elynto-stats-optout` (ghi nhận việc từ chối, đến khi bạn đổi lựa chọn). Chỉ khi bạn cho phép thống kê: `elynto-vid` (mã trình duyệt ngẫu nhiên, đến khi bạn xóa), `elynto-visit` (hết hạn sau 30 phút không hoạt động) và `ely_attr` (thẻ chiến dịch, trang đến đầu tiên và tên miền trang giới thiệu của lần truy cập đầu tiên, 30 ngày). Website không tải script hay nội dung nhúng của bên thứ ba. Cookie `elynto_stats` (30 ngày) chỉ dùng khi chủ website đăng nhập trang thống kê nội bộ."
 
-1. **Missing files:** terms and refund, both languages.
-2. **Broken links until the Refund Policy exists:**
-   - the pricing FAQ links to `/chinh-sach-hoan-tien` (VI) and `/en/refund-policy` (EN);
-   - both lead to a page that does not exist yet;
-   - the footer leaves "Chính sách hoàn tiền / Refund Policy" out until that page is published.
-3. **`ely_attr` is not a cookie on elynto.io:**
-   - Privacy §8 calls `ely_attr` "a first-party campaign cookie (30 days)";
-   - on elynto.io it is stored in browser storage, not as a cookie, and only with statistics consent;
-   - the app may set the cookie of that name. The `{{LANDING_COOKIES}}` bullet states the elynto.io facts.
-4. **Upstash is missing from the provider table:**
-   - elynto.io's consent-based visit statistics are stored in Upstash Redis (connected through Vercel);
-   - Privacy §3 does not list Upstash. Decide whether to add it.
-5. **"Only the cookies we need" vs optional statistics:** Privacy §8 opens with "We use only the cookies we need". elynto.io also has optional statistics, which run only with consent and use browser storage.
-6. **Older pages that overlap the new texts are unchanged, because the rule allows no other change:**
-   - "Hủy dịch vụ và hoàn tiền / Cancellation & refunds";
-   - the Help Center FAQ about payment terms;
-   - the footer's Legal column labels "Quyền riêng tư / Privacy", which link to the page that becomes "Chính sách bảo mật / Privacy Policy".
-   - Suggestion: once the Refund Policy is live, redirect the Cancellation page to it.
-7. **No em or en dash** appears in the four files received. No typos found.
+## How the texts are shown
 
-## Files changed
+Every word of the 8 files is shown as written, in the same order. An automated word-by-word comparison of the live pages against the files confirms this. The only differences are these presentation choices:
 
-- **New page content (verbatim copies of the CEO's files):** `src/content/legal/pricing.{vi,en}.ts`, `src/content/legal/privacy.{vi,en}.ts`.
+1. **Pricing builder notes:**
+   - "Button on each plan: …" / "Nút ở mỗi gói: …" is an instruction, so it is not shown as text. Its bold words ("Start free 14-day trial" / "Dùng thử miễn phí 14 ngày") are the label of the trial button under each plan. The buttons go to the existing sign-up page and keep the `utm_*` parameters, as the note asks (tested).
+   - "Note under the table: " / "Dòng ghi chú dưới bảng: " is removed. The rest of the note is shown in small italics under the table.
+2. **Pricing table:** shown as a table on wide screens and as one card per plan on phones, with the same rows and values.
+3. **"Last updated" line:** same words, shown small, like the "Last updated" line of the site's other legal pages.
+4. **Footer line:** the directive writes it as "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật". It follows the footer's existing link style, with spacing between links instead of a "·". support@elynto.io was already in the footer, under the logo.
+5. **Header:** the existing nav gets one more link, "Bảng giá" / "Pricing", in the same style (also in the mobile menu).
+
+No typos found in the 8 files. No em or en dash.
+
+## Points for the CEO (reported, not changed)
+
+The developer may not change the CEO's words or the existing pages, so these need a decision. They are ordered by risk for the Paddle review.
+
+### A. Before submitting the domain to Paddle
+
+1. **Two refund documents are live.**
+   - The old page "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" (`/vi|en/cancellation`, 17/11/2026) is still in the footer's Legal column, next to the new Refund Policy. Its refund wording is different.
+   - The Help Center FAQ also sends payment questions to the old page.
+   - A Paddle reviewer may see two different refund statements.
+   - Suggestion: redirect `/cancellation` to `/refund-policy`, or replace its refund paragraph with a link to the Refund Policy.
+2. **The address is not a full business address.**
+   - "phường Dương Nội - Ha Noi - Viet Nam" has no house number or street.
+   - It mixes diacritics ("Dương Nội") with none ("Ha Noi", "Viet Nam").
+   - Paddle normally expects the legal name and a complete address that match the verification documents.
+   - Please send the full address. It can differ per language, e.g. VI "Số …, phố …, phường Dương Nội, Hà Nội, Việt Nam" and EN "No. …, … Street, Duong Noi Ward, Hanoi, Vietnam".
+3. **Legal identity.**
+   - Check that "Phùng Xuân Đức" matches the Paddle seller account exactly.
+   - No tax code (MST) or business registration number appears anywhere. Vietnamese e-commerce rules may expect one, and possibly a Ministry of Industry and Trade notice; check with an adviser.
+4. **Privacy §8 and §2 versus how the website works.**
+   - §8 starts "We use only the cookies we need", then lists statistics that run only with consent.
+   - It calls `ely_attr` "a first-party campaign cookie". On elynto.io it is browser storage, and only with consent; the cookie of that name belongs to the app.
+   - §2 gives "legitimate interest" as the basis for usage data and marketing source. On elynto.io both run only on consent. Vietnam's personal data law relies mainly on consent; check with an adviser.
+5. **Missing website facts in Privacy.**
+   - Upstash (Redis), which stores the website statistics, is not in the provider table.
+   - The statistics retention (up to 400 days, also stated on the still-live Cookies page) is not given, while §5 says logs are kept "normally no longer than 12 months".
+   - The visitor's country, taken from the IP via Vercel, is not mentioned.
+   - Either add these, or approve a code change that sets statistics retention to 365 days.
+6. **`beta.elynto.io`.** The trial buttons and the app are on a "beta" host. Paddle expects a product that is live and on sale, so be ready to explain this, or move to `app.elynto.io` before submitting.
+
+### B. Consistency between the texts
+
+1. **"Your data stays available" vs deletion periods.**
+   - Pricing, Terms §4 and Refund say the data stays available in read-only mode.
+   - Privacy §5 deletes files after 90 days or 12 months, and workspaces after 12 or 24 months.
+   - Terms never mentions these periods.
+2. **"Automatic renewal" with VND bank transfer.** A VietQR transfer must be made each time, so a VND plan cannot renew by itself. The 7-day grace period and "cancel renewal" read ambiguously for VND.
+3. **VND refund rules.**
+   - The 7-day window covers only the first payment of a new plan.
+   - Bullet 3 then refers to "the refund window above" for renewals, seats and credit packs, which bullet 1 does not cover. "Cancelling" a credit pack is unclear.
+   - "New paid plan" is undefined (upgrade? re-subscribing?).
+   - USD gets 30 days on any payment. VND customers who prepay 6 or 12 months get 7 days and no pro-rata refund; check against consumer-protection law.
+4. **Founding price.**
+   - Pricing says "30 workspace đầu tiên"; Terms says "30 paying workspaces … may get".
+   - Neither says which billing interval it applies to or the price after 12 months.
+   - EN Terms mentions it; EN Pricing does not.
+5. **AI processing.**
+   - Privacy's "AI requests" row covers only what you type or say.
+   - Summaries and planning also send task, chat and meeting context; the Security page says so.
+   - Terms §7 mentions "transcriptions", but Privacy names OpenAI only for voice commands.
+   - "We do not use your content to train AI models" depends on the providers' API terms (DeepSeek, OpenAI). Please confirm.
+6. **Liability cap.** "The amount you paid us": USD customers pay Paddle, so this could be read as zero. Suggested: "paid for the Service (directly or through Paddle)". No court is named.
+7. **Tax and receipts.**
+   - EN says prices exclude taxes; VND pages say nothing about VAT (Vietnamese rules generally expect listed prices to include tax).
+   - Terms promises a "biên nhận" (receipt); Privacy speaks of "hóa đơn" (invoices).
+
+### C. Low priority
+
+1. **Yearly totals:** yearly prices are monthly equivalents per seat; the amount charged per year ($144, …) never appears. Paddle compares the site with its catalogue.
+2. **Pricing FAQ:** "Our database is in Singapore" is true, but other providers process data elsewhere (Privacy §3).
+3. **Privacy email subject:** Privacy says the subject is "Privacy" / "Bảo mật"; the Contact page says "Privacy request" / "Yêu cầu quyền riêng tư". "Bảo mật" also means security.
+4. **Duplicate footer labels:**
+   - the Legal column keeps "Điều khoản sử dụng" and "Quyền riêng tư";
+   - the new bottom line says "Điều khoản" and "Chính sách bảo mật" for the same pages;
+   - the home FAQ says "Chính sách quyền riêng tư";
+   - renaming them would change existing labels.
+5. **Effective date:** set to 15/12/2026, the day the values were given. If production ships later, the date (and the sitemap date) should be that day.
+6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published on 3 pages.
+7. **EU/UK:** for EU/UK buyers, no EU/UK representative and no transfer safeguards for China (DeepSeek) and the US are named. Low risk for Paddle.
+8. **Spelling style:** the texts use British spelling ("e-mail", "organisation") while the rest of the site uses "email", "organization".
+
+## Files changed (vs main)
+
+- **Page texts, verbatim copies of the CEO's 8 files:** `src/content/legal/{pricing,terms,refund,privacy}.{vi,en}.ts`.
 - **Placeholder values:** `src/content/legal/values.ts`.
-- **Small built-in Markdown reader** (no new dependency): `src/lib/legal/markdown.ts`. Placeholder filling and the "never publish `{{`" check: `src/lib/legal/docs.ts`.
-- **Pages, using the site's existing header, footer, title band, table and button styles:** `src/components/legal/LegalView.tsx`, `src/components/legal/Inline.tsx`.
-- **Route:** `src/app/[lang]/[page]/page.tsx` (new pages, titles and meta descriptions in each language).
-- **Sitemap:** `src/app/sitemap.ts` (new pages, with `lastmod` once the effective date is known).
+- **Small built-in Markdown reader** (no new dependency): `src/lib/legal/markdown.ts`.
+- **Placeholder filling, the "never publish `{{`" rule, titles and descriptions:** `src/lib/legal/docs.ts`.
+- **Pages:** `src/components/legal/LegalView.tsx`, `src/components/legal/Inline.tsx`. They use the site's existing header, footer, title band, button and table styles.
+- **Route:** `src/app/[lang]/[page]/page.tsx` (each page's `<title>` and meta description come from its text).
+- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` 2026-12-15.
 - **Redirects:** `next.config.ts`.
-- **Header:** `src/components/layout/SiteHeader.tsx`, one more nav link "Bảng giá / Pricing" in the existing style.
-- **Footer:** `src/components/layout/SiteFooter.tsx`.
-  - The bottom legal line now reads "Bảng giá · Điều khoản · (Chính sách hoàn tiền) · Chính sách bảo mật".
-  - support@elynto.io was already in the footer.
-- **Names and labels:** `src/content/{vi,en}.ts`, `src/content/types.ts`, `src/content/pages/{vi,en,legal}.ts`, `src/lib/pages.ts`.
-- **Tests:** `tests/legal.spec.ts` (new); `tests/unit/legal.test.cjs` (new); `tests/unit/footer.test.cjs` (updated; it asserted there was no pricing page).
+- **Header:** `src/components/layout/SiteHeader.tsx`, adding "Bảng giá / Pricing".
+- **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá, Điều khoản, Chính sách hoàn tiền, Chính sách bảo mật".
+- **Labels:** `src/content/{vi,en}.ts`, `src/content/types.ts`, `src/content/pages/{vi,en,legal}.ts`, `src/lib/pages.ts`.
+- **Tests:**
+  - new: `tests/legal.spec.ts`, `tests/unit/legal.test.cjs`;
+  - updated: `tests/unit/footer.test.cjs` (it asserted there was no pricing page);
+  - updated: `tests/landing.spec.ts` (the Privacy page now has the CEO's title).
 
-No new dependency, tracking, analytics or cookie.
+No new dependency, tracking, analytics, cookie or third-party script.
+
+The trial buttons carry the same consent-gated click tracking as the site's other sign-up buttons. It is the existing first-party statistics, with location "pricing", and nothing runs without consent.
 
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| Rendering at 1440 and 390 | Pricing (VI, EN) and Privacy (VI, EN, checked with sample values that were not committed) render in the site's style with no horizontal scroll. Wide tables scroll inside their frame on mobile. On small screens the plan table becomes one card per plan. |
-| Home page, before and after | Pixel comparison at 1440 and 390, both languages. The only changes are the header's new "Bảng giá / Pricing" link and the footer's legal line. The other differing pixels are the hero's moving particle background; they also differ between two screenshots of the unchanged page. |
-| Links | Header and footer links resolve in both languages. Redirects and in-page links work, except the Refund Policy (see point 2). The `paddle.net` and Paddle buyer-terms links named in the directive are not in the four files received; they will be checked with the Terms and Refund files. |
-| No `{{`, no em/en dash | Automated test on every published page and on the source texts. |
-| Pricing numbers | Unit test: the table shown equals the file's table, cell for cell. |
-| Accessibility | axe: no serious or critical issue on both pricing pages. |
-| Lighthouse, pricing | VI mobile: Performance 91, Accessibility 100. EN mobile: 93 / 100. Desktop: 100 / 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
-| Test suites | 129 end-to-end tests and 26 unit tests pass. |
-| HTTPS | Served by Vercel on every route; check on the preview link. |
+| 8 pages at 1440 and 390 | No horizontal scroll. Wide tables scroll inside their own frame on phones. On phones the plan table becomes one card per plan. Screenshots: see the files sent with the preview. |
+| Existing pages, before and after | Pixel comparison of the home page (VI, EN, 1440 and 390) against main. The only changes are the header's new "Bảng giá / Pricing" link and the footer's bottom line, which wraps to 2 lines on phones. The other differing pixels are the hero's moving particle background, which also differs between two screenshots of the unchanged page. |
+| Word for word | Live pages compared with the 8 files, word by word (see "How the texts are shown"). The TS copies are byte-identical to the files. |
+| Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
+| Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes) returns 200. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
+| No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
+| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15. |
+| UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
+| Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, focused items stay visible, and links into the other language are marked with their language. |
+| Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
+| Test suites | 164 end-to-end tests (desktop 1440 and mobile) and 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. |
+| HTTPS | Served by Vercel over HTTPS. The preview link could not be opened from the build machine, so please confirm when opening it. |
+
+### Independent review
+
+Before the preview was sent, 4 independent reviewers checked the build: word-for-word fidelity, the directive's rules, links and layout, and content consistency. 4 skeptics then tried to refute each finding. Fixed as a result:
+- the cookie text (see above);
+- the contents list running past the screen on 13-inch laptops;
+- a duplicate landmark in the pricing table;
+- the "Legal" crumb on the Pricing page;
+- the language of cross-language links;
+- the "Last updated" line style;
+- the meta descriptions, which were the "Last updated" line.
+
+The rest is listed above for the CEO.
 
 ## Next steps
 
-1. **CEO:** send terms and refund files (VI and EN) and the six placeholder values; review the `{{LANDING_COOKIES}}` wording and points 3 to 6.
-2. **This session:** fill the values, build Terms and Refund the same way, re-run every check, send a new preview.
-3. **CEO:** give an explicit OK, then deploy to production.
+1. **CEO:** review the preview and these points; send the full address (A2) and decide A1 and A3 to A6.
+2. **CEO:** re-approve the corrected `{{LANDING_COOKIES}}` text.
+3. **CEO:** give an explicit OK on this preview, then it goes to production. If that is after 15/12/2026, the effective date moves to that day.

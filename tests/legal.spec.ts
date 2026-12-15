@@ -20,6 +20,8 @@ const legal = {
   ],
 } as const;
 
+const fetchText = async (path: string) => (await fetch(new URL(path, `http://localhost:${process.env.PORT ?? 3100}`))).text();
+
 const allPages = ["/vi/pricing", "/en/pricing", ...legal.vi.map((p) => p.path), ...legal.en.map((p) => p.path)];
 
 test.describe("legal pages and pricing", () => {
@@ -83,15 +85,59 @@ test.describe("legal pages and pricing", () => {
     });
 
     for (const path of [`/${lang}/pricing`, ...legal[lang].map((p) => p.path)]) {
-      test(`${path} has no serious accessibility violations`, async ({ page }) => {
+      test(`${path} has no accessibility violations`, async ({ page }) => {
         await page.goto(path);
         await page.evaluate(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", "")));
         const results = await new AxeBuilder({ page }).analyze();
-        const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-        expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+        expect(results.violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
       });
     }
+
+    test(`/${lang}/pricing: breadcrumb without "Legal", and the link into the other language is marked as such`, async ({ page }) => {
+      await page.goto(`/${lang}/pricing`);
+      const crumbs = page.getByRole("navigation", { name: lang === "vi" ? "Đường dẫn" : "Breadcrumb" }).getByRole("listitem");
+      await expect(crumbs.filter({ hasText: /\S/ })).toHaveText([lang === "vi" ? "Trang chủ" : "Home", t.h1]);
+      const other = lang === "vi" ? page.locator('main a[href="/en/pricing"]') : page.locator('main a[href="/bang-gia"]');
+      await expect(other).toHaveAttribute("lang", lang === "vi" ? "en" : "vi");
+    });
   }
+
+  test("the privacy policy names every cookie and storage item the website writes", async ({ browser }) => {
+    const written = new Set<string>();
+    for (const button of ["Allow statistics", "Essential only"]) {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await page.goto("/en/pricing?utm_source=test&utm_campaign=legal");
+      await page.getByRole("button", { name: button }).first().click();
+      // Choosing a language writes elynto-lang (cookie and storage copy).
+      await page.locator("footer").getByRole("combobox").selectOption("vi");
+      await expect(page).toHaveURL(/\/vi\/pricing/);
+      await page.goto("/en/terms");
+      await page.waitForTimeout(500);
+      for (const key of await page.evaluate(() => Object.keys(localStorage))) written.add(key);
+      for (const cookie of await context.cookies()) written.add(cookie.name);
+      await context.close();
+    }
+    expect([...written]).toEqual(expect.arrayContaining(["elynto-lang", "elynto-stats-consent", "elynto-stats-optout", "elynto-vid", "elynto-visit", "ely_attr"]));
+    for (const path of ["/en/privacy", "/vi/privacy"]) {
+      const text = await fetchText(path);
+      for (const key of written) expect(text, `${path} names ${key}`).toContain(key);
+    }
+  });
+
+  test("the contents list stays within a laptop screen and its focused links stay visible", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the list is sticky only on wide screens");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/vi/terms");
+    await page.locator("#section-7").scrollIntoViewIfNeeded();
+    const nav = page.getByRole("navigation", { name: "Mục lục trang" });
+    expect(await nav.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(720);
+    const last = nav.getByRole("link").last();
+    await last.focus();
+    const box = await last.evaluate((el) => el.getBoundingClientRect().toJSON());
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeLessThanOrEqual(720);
+  });
 
   test("the directive's Vietnamese routes redirect to the site's /vi pages", async ({ request }) => {
     for (const [from, to] of [["/bang-gia", "/vi/pricing"], ["/dieu-khoan", "/vi/terms"], ["/chinh-sach-bao-mat", "/vi/privacy"], ["/chinh-sach-hoan-tien", "/vi/refund-policy"]]) {

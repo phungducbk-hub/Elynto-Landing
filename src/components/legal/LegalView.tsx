@@ -57,7 +57,7 @@ function List({ items }: { items: string[] }) {
 function Table({ header, rows, label }: { header: string[]; rows: string[][]; label: string }) {
   return (
     // Scrolls sideways on phones, so it takes keyboard focus to be scrollable without a mouse.
-    <div role="region" aria-label={label} tabIndex={0} className="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
+    <div role="region" aria-label={label} tabIndex={0} className="mt-4 scroll-mt-24 overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full min-w-[40rem] text-left text-[0.9375rem]">
         <thead className="bg-sunken text-sm text-ink-subtle">
           <tr>
@@ -106,6 +106,11 @@ function Blocks({ blocks, label }: { blocks: Block[]; label: string }) {
   );
 }
 
+/** The "**Last updated:** <date>" line of a text: shown small, like the "Last updated" line of the other legal pages. */
+function isUpdatedLine(lines: string[], updated?: string) {
+  return lines.length === 1 && !!updated && lines[0].endsWith(updated) && lines[0].length < updated.length + 30;
+}
+
 /** The page frame every subpage uses: header, title band with breadcrumb, content, footer. */
 function LegalShell({ lang, pageKey, doc, lead, children }: { lang: Locale; pageKey: LegalKey; doc: LegalDoc; lead: Block[]; children: ReactNode }) {
   const dict = getDictionary(lang);
@@ -138,10 +143,14 @@ function LegalShell({ lang, pageKey, doc, lead, children }: { lang: Locale; page
                 <li aria-hidden="true">
                   <ChevronRight className="size-3.5" />
                 </li>
-                <li>{dict.footer.groups.legal}</li>
-                <li aria-hidden="true">
-                  <ChevronRight className="size-3.5" />
-                </li>
+                {pageKey === "pricing" ? null : (
+                  <>
+                    <li>{dict.footer.groups.legal}</li>
+                    <li aria-hidden="true">
+                      <ChevronRight className="size-3.5" />
+                    </li>
+                  </>
+                )}
                 <li aria-current="page" className="font-medium text-ink-muted">
                   {doc.title}
                 </li>
@@ -156,7 +165,11 @@ function LegalShell({ lang, pageKey, doc, lead, children }: { lang: Locale; page
                   <Paragraph
                     key={i}
                     lines={block.lines}
-                    className="mt-5 text-lg leading-relaxed text-ink-muted text-pretty sm:text-xl sm:leading-relaxed"
+                    className={
+                      isUpdatedLine(block.lines, doc.updated)
+                        ? "mt-6 text-sm text-ink-subtle"
+                        : "mt-5 text-lg leading-relaxed text-ink-muted text-pretty sm:text-xl sm:leading-relaxed"
+                    }
                   />
                 ) : null,
               )}
@@ -189,12 +202,12 @@ export function LegalView({ lang, pageKey, doc }: { lang: Locale; pageKey: Legal
     <LegalShell lang={lang} pageKey={pageKey} doc={doc} lead={lead}>
       <Container className="py-16 sm:py-20">
         <div className="grid items-start gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-          <nav aria-label={lang === "vi" ? "Mục lục trang" : "On this page"} className="rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+          <nav aria-label={lang === "vi" ? "Mục lục trang" : "On this page"} className="rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
             <p className="text-sm font-semibold text-ink">{onThisPage}</p>
             <ol className="mt-3 space-y-1">
               {sections.map((section, index) => (
                 <li key={section.heading}>
-                  <a href={`#${sectionId(index)}`} className="flex min-h-11 items-center rounded-lg py-2 text-sm leading-relaxed text-ink-muted hover:text-brand">
+                  <a href={`#${sectionId(index)}`} className="flex min-h-11 scroll-mt-24 items-center rounded-lg py-2 text-sm leading-relaxed text-ink-muted hover:text-brand">
                     {section.heading}
                   </a>
                 </li>
@@ -227,11 +240,11 @@ export function PricingView({ lang, doc }: { lang: Locale; doc: LegalDoc }) {
   const buttonNote = sections.flatMap((s) => s.blocks).find((b) => b.type === "p" && BUTTON_PREFIXES.some((p) => b.lines[0].startsWith(p)));
   const buttonLabel = (buttonNote?.type === "p" && buttonNote.lines[0].match(/\*\*([^*]+)\*\*/)?.[1]) || getDictionary(lang).nav.startTrial;
 
-  const trialButton = (plan: string, className?: string) => (
+  const trialButton = (className: string) => (
     <ButtonLink
       href={siteConfig.signupUrl}
       className={className}
-      dataAttrs={{ "data-track": "cta_click", "data-track-cta": "signup", "data-track-location": "pricing", "data-track-plan": plan }}
+      dataAttrs={{ "data-track": "cta_click", "data-track-cta": "signup", "data-track-location": "pricing" }}
     >
       {buttonLabel}
     </ButtonLink>
@@ -265,7 +278,7 @@ export function PricingView({ lang, doc }: { lang: Locale; doc: LegalDoc }) {
                 );
               }
               if (block.type !== "table") return null;
-              return <PlanTable key={i} header={block.header} rows={block.rows} label={section.heading} trialButton={trialButton} />;
+              return <PlanTable key={i} header={block.header} rows={block.rows} trialButton={trialButton} />;
             })}
           </section>
         ))}
@@ -276,14 +289,13 @@ export function PricingView({ lang, doc }: { lang: Locale; doc: LegalDoc }) {
 
 const RECOMMENDED = /\((recommended|đề xuất)\)/;
 
-function PlanTable({ header, rows, label, trialButton }: { header: string[]; rows: string[][]; label: string; trialButton: (plan: string, className?: string) => ReactNode }) {
+function PlanTable({ header, rows, trialButton }: { header: string[]; rows: string[][]; trialButton: (className: string) => ReactNode }) {
   const plans = header.slice(1);
-  const planName = (cell: string) => cell.match(/\*\*([^*]+)\*\*/)?.[1] ?? cell;
 
   return (
     <>
       {/* Wide screens: the comparison table, a trial button under each plan. */}
-      <div role="region" aria-label={label} tabIndex={0} className="mt-6 hidden overflow-x-auto rounded-2xl border border-line bg-surface lg:block">
+      <div className="mt-6 hidden overflow-hidden rounded-2xl border border-line bg-surface lg:block">
         <table className="w-full table-fixed text-left text-[0.9375rem]">
           <colgroup>
             <col className="w-[22%]" />
@@ -320,7 +332,7 @@ function PlanTable({ header, rows, label, trialButton }: { header: string[]; row
               <td className="px-5 py-5" />
               {plans.map((plan) => (
                 <td key={plan} className={`px-5 py-5 ${RECOMMENDED.test(plan) ? "bg-brand-50" : ""}`}>
-                  {trialButton(planName(plan).toLowerCase(), "w-full")}
+                  {trialButton("w-full")}
                 </td>
               ))}
             </tr>
@@ -347,7 +359,7 @@ function PlanTable({ header, rows, label, trialButton }: { header: string[]; row
                 </div>
               ))}
             </dl>
-            {trialButton(planName(plan).toLowerCase(), "mt-5 w-full")}
+            {trialButton("mt-5 w-full")}
           </li>
         ))}
       </ul>

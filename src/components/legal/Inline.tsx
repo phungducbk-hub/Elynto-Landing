@@ -2,6 +2,16 @@ import type { ReactNode } from "react";
 
 const TOKEN = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;
 
+/** The directive's Vietnamese routes (next.config.ts redirects them to /vi pages). */
+const VI_ROUTES = ["/bang-gia", "/dieu-khoan", "/chinh-sach-hoan-tien", "/chinh-sach-bao-mat"];
+
+/** The language of the page a link opens, so a link into the other language is read in that language. */
+function linkLang(href: string) {
+  if (href === "/en" || href.startsWith("/en/")) return "en";
+  if (href === "/vi" || href.startsWith("/vi/") || VI_ROUTES.includes(href)) return "vi";
+  return undefined;
+}
+
 /** Renders the inline Markdown of the legal texts: **bold**, *italic*, `code` and [links](href). */
 export function Inline({ text }: { text: string }) {
   const parts: ReactNode[] = [];
@@ -26,7 +36,7 @@ export function Inline({ text }: { text: string }) {
     } else if (token.startsWith("[")) {
       const [, label, href] = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/) ?? [];
       parts.push(
-        <a key={key} href={href} className="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
+        <a key={key} href={href} lang={linkLang(href)} className="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
           {label}
         </a>,
       );

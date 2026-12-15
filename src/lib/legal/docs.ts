@@ -55,8 +55,10 @@ export function getLegalDoc(key: LegalKey, lang: Locale): LegalDoc | null {
   const intro = blocks
     .flatMap((block) => (block.type === "p" ? [plainText(block.lines.join(" "))] : []))
     .find((text) => !(updated && text.endsWith(updated) && text.length < updated.length + 30));
+  const h1 = blocks.find((block) => block.type === "h1");
   return {
-    title: meta.title ?? "",
+    // The text's own "# " heading; the front-matter title only if there is none.
+    title: h1?.type === "h1" ? plainText(h1.text) : (meta.title ?? ""),
     updated: updated && !updated.includes("{{") ? updated : undefined,
     description: intro ? wholeSentences(intro, 200) : "",
     blocks,
