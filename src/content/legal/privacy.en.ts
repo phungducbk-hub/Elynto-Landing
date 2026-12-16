@@ -1,4 +1,5 @@
-// Verbatim copy of privacy.en.md from the CEO's LEGAL-PAGES content folder (14/12/2026). Do not edit the words here:
+// Verbatim copy of privacy.en.md from the CEO's LEGAL-PAGES content folder (14/12/2026; the §8 `ely_intent`
+// bullet added 16/12/2026). Do not edit the words here:
 // replace the whole text when the source file changes. Placeholders ({{...}}) are filled from ./values.ts.
 export const privacy_en = `---
 title: Privacy Policy
@@ -91,6 +92,7 @@ We protect data with encryption in transit (HTTPS), encrypted storage at our pro
 We use only the cookies we need:
 - **Sign-in cookies** (from Clerk), to keep you signed in. They are necessary for the Service.
 - **A first-party campaign cookie** (\`ely_attr\`, 30 days), which remembers the campaign tags of the link you arrived from. It holds no name, e-mail or click identifier.
+- **A first-party plan-choice cookie** (\`ely_intent\`, up to 24 hours), which remembers the plan, billing interval and currency you picked on the Pricing page, so the app opens with that choice when you create a workspace. It holds no name, e-mail or payment details and is deleted as soon as it is used.
 - {{LANDING_COOKIES}}
 
 You can delete cookies in your browser at any time; the Service will then ask you to sign in again.

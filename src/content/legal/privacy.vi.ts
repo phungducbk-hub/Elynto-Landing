@@ -1,4 +1,5 @@
-// Verbatim copy of privacy.vi.md from the CEO's LEGAL-PAGES content folder (14/12/2026). Do not edit the words here:
+// Verbatim copy of privacy.vi.md from the CEO's LEGAL-PAGES content folder (14/12/2026; the §8 `ely_intent`
+// bullet added 16/12/2026). Do not edit the words here:
 // replace the whole text when the source file changes. Placeholders ({{...}}) are filled from ./values.ts.
 export const privacy_vi = `---
 title: Chính sách bảo mật
@@ -91,6 +92,7 @@ Chúng tôi bảo vệ dữ liệu bằng mã hóa khi truyền (HTTPS), lưu tr
 Chúng tôi chỉ dùng các cookie cần thiết:
 - **Cookie đăng nhập** (của Clerk) để giữ bạn ở trạng thái đăng nhập. Cookie này cần thiết cho Dịch vụ.
 - **Cookie chiến dịch của chính Elynto** (\`ely_attr\`, 30 ngày) ghi nhớ thẻ chiến dịch của liên kết bạn bấm vào. Cookie không chứa tên, email hay mã nhận dạng lượt bấm.
+- **Cookie lựa chọn gói của chính Elynto** (\`ely_intent\`, tối đa 24 giờ) ghi gói, kỳ hạn và loại tiền bạn chọn trên trang Bảng giá, để mở đúng lựa chọn đó khi bạn tạo workspace. Cookie không chứa tên, email hay thông tin thanh toán và bị xóa ngay sau khi dùng.
 - {{LANDING_COOKIES}}
 
 Bạn có thể xóa cookie trong trình duyệt bất cứ lúc nào; khi đó Dịch vụ sẽ yêu cầu bạn đăng nhập lại.

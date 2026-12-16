@@ -16,12 +16,12 @@ const legal = {
   vi: [
     { path: "/vi/terms", title: "Điều khoản sử dụng - Elynto", h1: "Điều khoản sử dụng", sections: 14, text: ["Phùng Xuân Đức", address, "+84949908456", effective.vi] },
     { path: "/vi/refund-policy", title: "Chính sách hoàn tiền - Elynto", h1: "Chính sách hoàn tiền", sections: 4, text: ["Trong vòng 7 ngày kể từ lần thanh toán đầu tiên", "+84949908456", effective.vi] },
-    { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", effective.vi] },
+    { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", "ely_intent", effective.vi] },
   ],
   en: [
     { path: "/en/terms", title: "Terms of Service - Elynto", h1: "Terms of Service", sections: 14, text: ["Phùng Xuân Đức", address, "+84949908456", effective.en] },
     { path: "/en/refund-policy", title: "Refund Policy - Elynto", h1: "Refund Policy", sections: 4, text: ["Within 7 days of the first payment", "+84949908456", effective.en] },
-    { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", effective.en] },
+    { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", "ely_intent", effective.en] },
   ],
 } as const;
 

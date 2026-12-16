@@ -1,13 +1,27 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (16/12/2026): released.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview is the effective date, set to the release day (16/12/2026). The branch was then merged into main, which deploys to production.
+**Status (16/12/2026): released, with one text update on a Preview deployment.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). That update is on a Preview deployment only and waits for the CEO's explicit OK before production.
 
 | Page | State |
 | --- | --- |
 | Pricing (VI, EN) | Built from the CEO's files. |
 | Terms of Service (VI, EN) | Built from the CEO's files. Replaces the old Terms page at the same address. |
 | Refund Policy (VI, EN) | Built from the CEO's files. New page. |
-| Privacy Policy (VI, EN) | Built from the CEO's files. Replaces the old Privacy page at the same address. |
+| Privacy Policy (VI, EN) | Built from the CEO's files. Replaces the old Privacy page at the same address. Updated 16/12/2026 evening with the `ely_intent` bullet (preview only). |
+
+## Update of 16/12/2026 evening: `ely_intent` cookie in Privacy §8
+
+- **CTO 22:20:** card payment through Paddle for Vietnamese customers. **CTO 22:55:** withdrawn; the files are back to "orders in USD through Paddle", and the only new line kept is the `ely_intent` cookie in Privacy §8. Nothing had been changed for the 22:20 message, so there was nothing to put back.
+- **Files compared:** the new `privacy.vi.md`, `privacy.en.md`, `pricing.vi.md`, `pricing.en.md` and the directive were compared with the 14/12 files. The pricing files and the directive are identical. Each privacy file differs only by one added bullet in §8:
+  - EN: "**A first-party plan-choice cookie** (`ely_intent`, up to 24 hours), which remembers the plan, billing interval and currency you picked on the Pricing page, so the app opens with that choice when you create a workspace. It holds no name, e-mail or payment details and is deleted as soon as it is used."
+  - VI: "**Cookie lựa chọn gói của chính Elynto** (`ely_intent`, tối đa 24 giờ) ghi gói, kỳ hạn và loại tiền bạn chọn trên trang Bảng giá, để mở đúng lựa chọn đó khi bạn tạo workspace. Cookie không chứa tên, email hay thông tin thanh toán và bị xóa ngay sau khi dùng."
+- `terms` and `refund` were not sent again. Per the CTO they are unchanged, so the published texts (orders in USD through Paddle) stay as they are.
+- **Done:** both privacy pages now show the new files word for word (the site's copies are byte-identical to them). No layout change: the bullet uses the list style of the other §8 bullets.
+- **Before/after:** Privacy §8 in VI and EN on desktop 1440 and in VI on mobile 390, before (production) and after (new preview). No horizontal scroll at either width.
+- **Checks:** 164 end-to-end tests pass and 2 are skipped by design; 30 unit tests pass; lint and typecheck as before. The test now also checks that both Privacy pages name `ely_intent`.
+- **For the CEO (reported, not changed):**
+  - **`ely_intent` is not set by elynto.io.** The website's Pricing page has one trial button per plan, but every button opens the same sign-up page and passes no plan, interval or currency. So on elynto.io nothing writes `ely_intent`. If the app sets it (for example on its own pricing or checkout page), the text is right as it stands. If the website is meant to set it, that is a new cookie and a change to the trial buttons, which the directive does not allow without a CEO decision.
+  - **Date at the top of the Privacy Policy.** It shows 16/12/2026, the effective date shared by all 8 pages. If this update goes live on 16/12, it stays correct. If it goes live later, Privacy §10 ("The date at the top shows the latest version") calls for the later date on the Privacy pages. That would need either moving all 8 pages to the new date or giving Privacy its own date.
 
 ## Routes
 
@@ -108,6 +122,7 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - §8 starts "We use only the cookies we need", then lists statistics that run only with consent.
    - It calls `ely_attr` "A first-party campaign cookie (`ely_attr`, 30 days)". On elynto.io it is browser storage, and only with consent; the cookie of that name belongs to the app.
    - §2 gives "legitimate interest" as the basis for usage data and marketing source. On elynto.io both run only on consent. Vietnam's personal data law relies mainly on consent; check with an adviser.
+   - The `ely_intent` bullet (added 16/12/2026) describes a choice made "on the Pricing page"; elynto.io's Pricing page does not set it (see "Update of 16/12/2026 evening").
 5. **Missing website facts in Privacy.**
    - Upstash (Redis) is not in the provider table. It stores the website statistics once connected to the project, which the CEO said was done.
    - The statistics retention (up to 400 days, also stated on the still-live Cookies page) is not given, while §5 says logs are kept "normally no longer than 12 months".
