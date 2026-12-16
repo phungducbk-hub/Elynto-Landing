@@ -5,8 +5,8 @@ import type { Locale } from "@/lib/i18n";
  * the CEO (LEGAL-PAGES directive §3; given 15/12/2026): never invent one, and set a value back to null to take its
  * pages offline. A page whose text would still show "{{" after filling is not published (src/lib/legal/docs.ts).
  * ADDRESS (as on the registration papers, with the country; CEO 16/12/2026) and PHONE are written exactly as the CEO
- * gave them. EFFECTIVE_DATE is the day the pages go to production (CEO 16/12/2026): set both languages to the release
- * day before merging; the tests read the dates from here. ZOHO_REGION follows each table's own naming ("Hoa Kỳ" /
+ * gave them. EFFECTIVE_DATE is the day the pages go to production (CEO 16/12/2026; released 16/12/2026): change both
+ * languages together if the text is republished; the tests read the dates from here. ZOHO_REGION follows each table's own naming ("Hoa Kỳ" /
  * "United States", as for Clerk and OpenAI); the dates follow the directive's formats.
  */
 export const legalValues: Record<Locale, Record<string, string | null>> = {
@@ -15,7 +15,7 @@ export const legalValues: Record<Locale, Record<string, string | null>> = {
     ADDRESS: "Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam",
     PHONE: "+84949908456",
     /** dd/MM/yyyy */
-    EFFECTIVE_DATE: "15/12/2026",
+    EFFECTIVE_DATE: "16/12/2026",
     VN_REFUND_DAYS: "7",
     ZOHO_REGION: "Hoa Kỳ",
     LANDING_COOKIES:
@@ -26,7 +26,7 @@ export const legalValues: Record<Locale, Record<string, string | null>> = {
     ADDRESS: "Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam",
     PHONE: "+84949908456",
     /** d MMMM yyyy */
-    EFFECTIVE_DATE: "15 December 2026",
+    EFFECTIVE_DATE: "16 December 2026",
     VN_REFUND_DAYS: "7",
     ZOHO_REGION: "United States",
     LANDING_COOKIES:

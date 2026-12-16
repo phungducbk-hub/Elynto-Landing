@@ -1,6 +1,6 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (16/12/2026): all 8 pages built, on a Preview deployment only.** Nothing has been merged into main or deployed to production. Production waits for the CEO's explicit OK on this preview.
+**Status (16/12/2026): released.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview is the effective date, set to the release day (16/12/2026). The branch was then merged into main, which deploys to production.
 
 | Page | State |
 | --- | --- |
@@ -36,7 +36,7 @@ All values are in one file, `src/content/legal/values.ts`. A page whose text wou
 | `{{LEGAL_NAME}}` | Phùng Xuân Đức | Phùng Xuân Đức | As given. |
 | `{{ADDRESS}}` | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | As on the registration papers, with "Đông Viên" capitalised and the country added (CEO, 16/12/2026). See point A2. |
 | `{{PHONE}}` | +84949908456 | +84949908456 | As given. |
-| `{{EFFECTIVE_DATE}}` | 15/12/2026 on this preview | 15 December 2026 on this preview | The production release day (CEO, 16/12/2026), in the directive's formats. On the release day it is set to that day before the merge (see point C5). |
+| `{{EFFECTIVE_DATE}}` | 16/12/2026 | 16 December 2026 | The production release day (CEO, 16/12/2026), in the directive's formats (see point C5). |
 | `{{VN_REFUND_DAYS}}` | 7 | 7 | The texts already say "ngày" / "days". |
 | `{{ZOHO_REGION}}` | Hoa Kỳ | United States | Named like the other US rows of the same table (Clerk, OpenAI). |
 | `{{LANDING_COOKIES}}` | see below | see below | Written by the developer; the corrected text was approved by the CEO on 16/12/2026. |
@@ -159,7 +159,7 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - the new bottom line says "Điều khoản" and "Chính sách bảo mật" for the same pages;
    - the home FAQ says "Chính sách quyền riêng tư";
    - renaming them would change existing labels.
-5. **Effective date:** it is the production release day (CEO, 16/12/2026). This preview still shows 15/12/2026. On the release day, both lines of `EFFECTIVE_DATE` in `src/content/legal/values.ts` are set to that day; the pages, the sitemap `lastmod` and the tests all follow from it, and a unit test checks that the two languages give the same real day.
+5. **Effective date:** it is the production release day (CEO, 16/12/2026). It was set to 16/12/2026 on the release day. Both lines of `EFFECTIVE_DATE` in `src/content/legal/values.ts` hold it; the pages, the sitemap `lastmod` and the tests all follow from it, and a unit test checks that the two languages give the same real day.
 6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published in 3 documents (6 pages).
 7. **EU/UK:** for EU/UK buyers, no EU/UK representative and no transfer safeguards for China (DeepSeek) and the US are named. Low risk for Paddle.
 8. **Spelling style:** the texts use British spelling ("e-mail", "organisation") while the rest of the site uses "email", "organization".
@@ -172,7 +172,7 @@ The developer may not change the CEO's words or the existing pages, so these nee
 - **Placeholder filling, the "never publish `{{`" rule, titles and descriptions:** `src/lib/legal/docs.ts`.
 - **Pages:** `src/components/legal/LegalView.tsx`, `src/components/legal/Inline.tsx`. They use the site's existing header, footer, title band, button and table styles.
 - **Route:** `src/app/[lang]/[page]/page.tsx` (each page's `<title>` and meta description come from its text; the redirected Cancellation page is no longer built).
-- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` from the effective date (2026-12-15 on this preview) and without the redirected Cancellation page.
+- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` from the effective date (2026-12-16) and without the redirected Cancellation page.
 - **Redirects:** `next.config.ts` (the directive's Vietnamese routes, and the old Cancellation page → Refund Policy).
 - **Header:** `src/components/layout/SiteHeader.tsx`, adding "Bảng giá / Pricing".
 - **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật" (shown as spaced links), and the Legal column's old Cancellation link replaced by "Chính sách hoàn tiền / Refund Policy".
@@ -188,7 +188,7 @@ The trial buttons carry the same consent-gated click tracking as the site's othe
 
 ## Checks
 
-These checks ran on a local production build of the branch, because the preview link cannot be opened from the build machine.
+These checks ran on a local production build of the branch, because the preview link cannot be opened from the build machine. They were run again on the release commit, with the release-day effective date.
 
 | Check | Result |
 | --- | --- |
@@ -198,7 +198,7 @@ These checks ran on a local production build of the branch, because the preview 
 | Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
 | Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes, the redirected Cancellation page) returns 200 after its redirect: 55 different links across the 38 pages of the sitemap. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
 | No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
-| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15, taken from the effective date. |
+| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-16, taken from the effective date. |
 | UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
 | Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, with each focused item's whole focus ring visible (tested item by item). Links into the other language are marked with their language. As on the site's existing pages, an in-text link or a tall table can scroll partly under the sticky header when reached with the keyboard. |
 | Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
@@ -224,4 +224,4 @@ The rest is listed above for the CEO.
 
 1. **CEO:** say whether to use the name "Chính sách hoàn tiền / Refund Policy" in the Help Center and Contact links too, and to update the FAQ answer and the Cookies card (A1).
 2. **CEO:** decide A3 to A6 before the domain is submitted to Paddle; review B before the Paddle submission.
-3. **CEO:** give an explicit OK on this preview. Then, on the release day, only the effective date is changed to that day, the tests are run again, and the change is merged into main and deployed to production.
+3. **Done (16/12/2026):** the CEO approved the preview; the effective date was set to the release day, the tests were run again, and the change was merged into main for production.
