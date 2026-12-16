@@ -9,12 +9,12 @@ const pricing = {
 
 const legal = {
   vi: [
-    { path: "/vi/terms", title: "Điều khoản sử dụng - Elynto", h1: "Điều khoản sử dụng", sections: 14, text: ["Phùng Xuân Đức", "phường Dương Nội - Ha Noi - Viet Nam", "+84949908456", "15/12/2026"] },
+    { path: "/vi/terms", title: "Điều khoản sử dụng - Elynto", h1: "Điều khoản sử dụng", sections: 14, text: ["Phùng Xuân Đức", "Đông viên - Hữu Văn - Chương Mỹ - Hà Nội", "+84949908456", "15/12/2026"] },
     { path: "/vi/refund-policy", title: "Chính sách hoàn tiền - Elynto", h1: "Chính sách hoàn tiền", sections: 4, text: ["Trong vòng 7 ngày kể từ lần thanh toán đầu tiên", "+84949908456", "15/12/2026"] },
     { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", "15/12/2026"] },
   ],
   en: [
-    { path: "/en/terms", title: "Terms of Service - Elynto", h1: "Terms of Service", sections: 14, text: ["Phùng Xuân Đức", "phường Dương Nội - Ha Noi - Viet Nam", "+84949908456", "15 December 2026"] },
+    { path: "/en/terms", title: "Terms of Service - Elynto", h1: "Terms of Service", sections: 14, text: ["Phùng Xuân Đức", "Đông viên - Hữu Văn - Chương Mỹ - Hà Nội", "+84949908456", "15 December 2026"] },
     { path: "/en/refund-policy", title: "Refund Policy - Elynto", h1: "Refund Policy", sections: 4, text: ["Within 7 days of the first payment", "+84949908456", "15 December 2026"] },
     { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", "15 December 2026"] },
   ],
@@ -157,6 +157,12 @@ test.describe("legal pages and pricing", () => {
       expect(res.status(), from).toBe(307);
       expect(res.headers().location, from).toBe(to);
     }
+    // The old Cancellation page leads to the Refund Policy, keeping the language and the query.
+    for (const lang of ["vi", "en"]) {
+      const res = await request.get(`/${lang}/cancellation?utm_source=test`, { maxRedirects: 0 });
+      expect(res.status()).toBe(307);
+      expect(res.headers().location).toBe(`/${lang}/refund-policy?utm_source=test`);
+    }
     // The Vietnamese texts link with these routes: each lands on its page.
     for (const from of ["/bang-gia", "/dieu-khoan", "/chinh-sach-bao-mat", "/chinh-sach-hoan-tien"]) expect((await request.get(from)).status(), from).toBe(200);
   });
@@ -165,5 +171,6 @@ test.describe("legal pages and pricing", () => {
     for (const path of allPages) expect(await (await request.get(path)).text(), path).not.toContain("{{");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const path of allPages) expect(sitemap, path).toMatch(new RegExp(`${path}</loc>(?:(?!</url>)[\\s\\S])*<lastmod>2026-12-15</lastmod>`));
+    expect(sitemap).not.toContain("/cancellation");
   });
 });

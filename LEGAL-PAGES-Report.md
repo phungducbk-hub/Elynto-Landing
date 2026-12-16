@@ -1,6 +1,6 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (15/12/2026): all 8 pages built, on a Preview deployment only.** Nothing has been merged into main or deployed to production. Production waits for the CEO's explicit OK on this preview.
+**Status (16/12/2026): all 8 pages built, on a Preview deployment only.** Nothing has been merged into main or deployed to production. Production waits for the CEO's explicit OK on this preview.
 
 | Page | State |
 | --- | --- |
@@ -20,6 +20,11 @@ The site already serves every page under `/vi/...` and `/en/...`, and its langua
 | Chính sách hoàn tiền / Refund Policy | `/vi/refund-policy` | `/en/refund-policy` | `/chinh-sach-hoan-tien` → `/vi/refund-policy` |
 | Chính sách bảo mật / Privacy Policy | `/vi/privacy` | `/en/privacy` | `/chinh-sach-bao-mat` → `/vi/privacy` |
 
+The old "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" page now leads to the Refund Policy (CEO decision, 16/12/2026):
+- `/vi/cancellation` → `/vi/refund-policy` and `/en/cancellation` → `/en/refund-policy`, as a 307 redirect that keeps the query, e.g. `utm_*`.
+- Its links in the footer's Legal column and in the Help Center now land on the Refund Policy.
+- The old address is no longer in the sitemap.
+
 ## Placeholder values used
 
 All values are in one file, `src/content/legal/values.ts`. A page whose text would still show `{{` is never published; this is checked automatically.
@@ -27,14 +32,14 @@ All values are in one file, `src/content/legal/values.ts`. A page whose text wou
 | Placeholder | VI | EN | Note |
 | --- | --- | --- | --- |
 | `{{LEGAL_NAME}}` | Phùng Xuân Đức | Phùng Xuân Đức | As given. |
-| `{{ADDRESS}}` | phường Dương Nội - Ha Noi - Viet Nam | phường Dương Nội - Ha Noi - Viet Nam | As given, see point A2. |
+| `{{ADDRESS}}` | Đông viên - Hữu Văn - Chương Mỹ - Hà Nội | Đông viên - Hữu Văn - Chương Mỹ - Hà Nội | As on the registration papers (CEO, 16/12/2026), written exactly as given. See point A2. |
 | `{{PHONE}}` | +84949908456 | +84949908456 | As given. |
 | `{{EFFECTIVE_DATE}}` | 15/12/2026 | 15 December 2026 | In the directive's formats. If production ships on a later day, change it to that day (see point C5). |
 | `{{VN_REFUND_DAYS}}` | 7 | 7 | The texts already say "ngày" / "days". |
 | `{{ZOHO_REGION}}` | Hoa Kỳ | United States | Named like the other US rows of the same table (Clerk, OpenAI). |
-| `{{LANDING_COOKIES}}` | see below | see below | Written by the developer. **Changed after the CEO's OK, please re-approve.** |
+| `{{LANDING_COOKIES}}` | see below | see below | Written by the developer; the corrected text was approved by the CEO on 16/12/2026. |
 
-## Cookie inventory and the `{{LANDING_COOKIES}}` text (please re-approve)
+## Cookie inventory and the `{{LANDING_COOKIES}}` text (approved 16/12/2026)
 
 What elynto.io sets today, checked in the code and in a browser:
 - **Cookie `elynto-lang`, 1 year:** the language the visitor chose.
@@ -49,7 +54,7 @@ What elynto.io sets today, checked in the code and in a browser:
 - **Cookie `elynto_stats`, 30 days:** only for the site owner signing in to the private `/stats` page.
 - **Scripts and embeds:** no third-party scripts or embeds. Fonts are self-hosted.
 
-The review found three problems in the text the CEO approved, now corrected:
+The review found three problems in the text the CEO first approved. They were corrected, and the CEO approved the corrected text on 16/12/2026:
 - it left out `elynto-stats-optout`;
 - it described `ely_attr` as holding only the campaign tags;
 - it described `elynto-visit` loosely.
@@ -86,16 +91,10 @@ The developer may not change the CEO's words or the existing pages, so these nee
 
 ### A. Before submitting the domain to Paddle
 
-1. **Two refund documents are live.**
-   - The old page "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" (`/vi|en/cancellation`, 17/11/2026) is still in the footer's Legal column, next to the new Refund Policy. Its refund wording is different.
-   - The Help Center FAQ also sends payment questions to the old page.
-   - A Paddle reviewer may see two different refund statements.
-   - Suggestion: redirect `/cancellation` to `/refund-policy`, or replace its refund paragraph with a link to the Refund Policy.
-2. **The address is not a full business address.**
-   - "phường Dương Nội - Ha Noi - Viet Nam" has no house number or street.
-   - It mixes diacritics ("Dương Nội") with none ("Ha Noi", "Viet Nam").
-   - Paddle normally expects the legal name and a complete address that match the verification documents.
-   - Please send the full address. It can differ per language, e.g. VI "Số …, phố …, phường Dương Nội, Hà Nội, Việt Nam" and EN "No. …, … Street, Duong Noi Ward, Hanoi, Vietnam".
+1. **Done: one refund document.** The old "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" page now redirects to the Refund Policy (CEO decision, 16/12/2026; see Routes). Its footer label "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" is unchanged and now opens the Refund Policy.
+2. **Address: now as on the registration papers** ("Đông viên - Hữu Văn - Chương Mỹ - Hà Nội", CEO, 16/12/2026), shown exactly as given. Two small questions remain:
+   - "Đông viên" has a lowercase "viên"; a place name is usually written "Đông Viên". It is kept as given.
+   - No country is named. On the English pages and for Paddle's international review, ", Việt Nam" / ", Vietnam" would make it clear. Please also make sure it matches, character for character, what is entered in Paddle.
 3. **Legal identity.**
    - Check that "Phùng Xuân Đức" matches the Paddle seller account exactly.
    - No tax code (MST) or business registration number appears anywhere. Vietnamese e-commerce rules may expect one, and possibly a Ministry of Industry and Trade notice; check with an adviser.
@@ -167,8 +166,8 @@ The developer may not change the CEO's words or the existing pages, so these nee
 - **Placeholder filling, the "never publish `{{`" rule, titles and descriptions:** `src/lib/legal/docs.ts`.
 - **Pages:** `src/components/legal/LegalView.tsx`, `src/components/legal/Inline.tsx`. They use the site's existing header, footer, title band, button and table styles.
 - **Route:** `src/app/[lang]/[page]/page.tsx` (each page's `<title>` and meta description come from its text).
-- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` 2026-12-15.
-- **Redirects:** `next.config.ts`.
+- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` 2026-12-15 and without the redirected Cancellation page.
+- **Redirects:** `next.config.ts` (the directive's Vietnamese routes, and the old Cancellation page → Refund Policy).
 - **Header:** `src/components/layout/SiteHeader.tsx`, adding "Bảng giá / Pricing".
 - **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật" (shown as spaced links).
 - **Labels:** `src/content/{vi,en}.ts`, `src/content/types.ts`, `src/content/pages/{vi,en,legal}.ts`, `src/lib/pages.ts`.
@@ -191,13 +190,13 @@ These checks ran on a local production build of the branch, because the preview 
 | Existing pages, before and after | Pixel comparison of the home page (VI, EN, 1440 and 390) against main. The only changes are the header's new "Bảng giá / Pricing" link and the footer's bottom line, which wraps to 2 lines on Vietnamese phones. The other differing pixels are the hero's moving particle background, which also differs between two screenshots of the unchanged page. |
 | Word for word | Live pages compared with the 8 files, word by word (see "How the texts are shown"). The TS copies are byte-identical to the files. |
 | Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
-| Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes) returns 200. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
+| Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes, the redirected Cancellation page) returns 200 after its redirect. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
 | No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
 | Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15. |
 | UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
 | Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, with each focused item's whole focus ring visible (tested item by item). Links into the other language are marked with their language. As on the site's existing pages, an in-text link or a tall table can scroll partly under the sticky header when reached with the keyboard. |
 | Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
-| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. |
+| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. One full run on 16/12 had a timing failure in the home page's demo test, which these changes do not touch. It then passed 20 times out of 20 on its own and in a full re-run. |
 | HTTPS | Served by Vercel over HTTPS. The preview link could not be opened from the build machine, so please confirm when opening it. |
 
 ### Independent review
@@ -217,6 +216,5 @@ The rest is listed above for the CEO.
 
 ## Next steps
 
-1. **CEO:** review the preview and these points; send the full address (A2) and decide A1 and A3 to A6.
-2. **CEO:** re-approve the corrected `{{LANDING_COOKIES}}` text.
-3. **CEO:** give an explicit OK on this preview, then it goes to production. If that is after 15/12/2026, the effective date moves to that day.
+1. **CEO:** answer the two address questions (A2); decide A3 to A6 when convenient.
+2. **CEO:** give an explicit OK on this preview, then it goes to production. The effective date is 15/12/2026; if production ships on a later day, it moves to that day.

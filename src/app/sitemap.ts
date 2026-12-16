@@ -5,8 +5,9 @@ import { isLegalKey, isLegalPageReady, legalLastModified } from "@/lib/legal/doc
 import { allPageKeys, pagePath } from "@/lib/pages";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Pricing and the Refund Policy are listed once their text is published.
-  const keys = allPageKeys.filter((key) => !(key === "pricing" || key === "refund-policy") || isLegalPageReady(key));
+  // Pricing and the Refund Policy are listed once their text is published. Cancellation redirects to the Refund Policy
+  // (next.config.ts), so its address is not listed.
+  const keys = allPageKeys.filter((key) => key !== "cancellation" && (!(key === "pricing" || key === "refund-policy") || isLegalPageReady(key)));
   const paths = [{ path: "", lastModified: undefined as string | undefined }].concat(
     keys.map((key) => ({ path: `/${pagePath(key)}`, lastModified: isLegalKey(key) ? legalLastModified(key) : undefined })),
   );

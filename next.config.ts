@@ -8,11 +8,19 @@ const legalShortRoutes = {
   "/chinh-sach-bao-mat": "/vi/privacy",
 };
 
+/**
+ * The old "Cancellation & refunds" page now leads to the Refund Policy (CEO decision, 16/12/2026), so the site has one
+ * refund text. Every link to it (footer, Help Center) follows this redirect; the sitemap leaves the old address out.
+ */
+const movedPages = {
+  "/:lang(vi|en)/cancellation": "/:lang/refund-policy",
+};
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async redirects() {
-    return Object.entries(legalShortRoutes).map(([source, destination]) => ({ source, destination, permanent: false }));
+    return Object.entries({ ...legalShortRoutes, ...movedPages }).map(([source, destination]) => ({ source, destination, permanent: false }));
   },
 };
 
