@@ -30,6 +30,12 @@ export function SiteFooter({ lang, dict, pages, vision, signupUrl, loginUrl, cur
   const year = new Date().getFullYear();
   const href = (key: PageKey) => `/${lang}/${pagePath(key)}`;
   const track = (key: PageKey) => ({ "data-track": "nav_click", "data-track-target": key, "data-track-location": "footer" });
+  /**
+   * The old Cancellation page now redirects to the Refund Policy (CEO 16/12/2026), so the Legal column names and links
+   * the Refund Policy in its place, and leaves it out while that text is not published.
+   */
+  const columnPages = (keys: readonly PageKey[]) =>
+    keys.flatMap((key): PageKey[] => (key !== "cancellation" ? [key] : isLegalPageReady("refund-policy") ? ["refund-policy"] : []));
 
   return (
     <footer id="site-footer" className="border-t border-line bg-canvas">
@@ -70,7 +76,7 @@ export function SiteFooter({ lang, dict, pages, vision, signupUrl, loginUrl, cur
               <div key={group.id} className="min-w-0">
                 <h2 className="text-[0.8125rem] font-semibold tracking-wide text-ink uppercase">{footer.groups[group.id]}</h2>
                 <ul className="mt-3 space-y-0.5">
-                  {group.pages.map((key) => (
+                  {columnPages(group.pages).map((key) => (
                     <li key={key}>
                       <a
                         href={href(key)}

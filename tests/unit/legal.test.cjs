@@ -17,7 +17,7 @@ Module._resolveFilename = function (request, ...rest) {
 };
 
 const { parseBlocks, splitFrontMatter } = require('../../src/lib/legal/markdown.ts');
-const { getLegalDoc, isLegalPageReady } = require('../../src/lib/legal/docs.ts');
+const { getLegalDoc, isLegalPageReady, legalLastModified } = require('../../src/lib/legal/docs.ts');
 const { legalValues } = require('../../src/content/legal/values.ts');
 const sources = {
   'pricing.en': require('../../src/content/legal/pricing.en.ts').pricing_en,
@@ -61,8 +61,20 @@ test('every page is published in both languages with every placeholder filled', 
     }
   }
   assert.equal(getLegalDoc('privacy', 'en').blocks.filter(block => block.type === 'table').length, 2);
-  assert.equal(getLegalDoc('terms', 'vi').updated, '15/12/2026');
-  assert.equal(getLegalDoc('refund-policy', 'en').updated, '15 December 2026');
+  assert.equal(getLegalDoc('terms', 'vi').updated, legalValues.vi.EFFECTIVE_DATE);
+  assert.equal(getLegalDoc('refund-policy', 'en').updated, legalValues.en.EFFECTIVE_DATE);
+});
+
+test('the effective date is one real day, written in each language\'s format', () => {
+  // It is set to the production release day (CEO 16/12/2026): VI dd/MM/yyyy, EN "d Month yyyy".
+  const vi = legalValues.vi.EFFECTIVE_DATE.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  assert.ok(vi, legalValues.vi.EFFECTIVE_DATE);
+  const [day, month, year] = [Number(vi[1]), Number(vi[2]), Number(vi[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  assert.deepEqual([date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()], [day, month, year]);
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  assert.equal(legalValues.en.EFFECTIVE_DATE, `${day} ${months[month - 1]} ${year}`);
+  assert.equal(legalLastModified('terms'), date.toISOString().slice(0, 10));
 });
 
 test('the shown words are the source words with only the placeholders replaced', () => {

@@ -22,7 +22,8 @@ The site already serves every page under `/vi/...` and `/en/...`, and its langua
 
 The old "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" page now leads to the Refund Policy (CEO decision, 16/12/2026):
 - `/vi/cancellation` → `/vi/refund-policy` and `/en/cancellation` → `/en/refund-policy`, as a 307 redirect that keeps the query, e.g. `utm_*`.
-- Every link to it now lands on the Refund Policy: the footer's Legal column, the Help Center, the Contact page's "Thanh toán và hủy dịch vụ / Billing and cancellation" section and a card on the Cookies page.
+- The footer's Legal column now names the Refund Policy in its place, "Chính sách hoàn tiền / Refund Policy", and links it directly (CEO decision, 16/12/2026).
+- The other links to the old page land on the Refund Policy through the redirect: the Help Center, the Contact page's "Thanh toán và hủy dịch vụ / Billing and cancellation" section and a card on the Cookies page.
 - The old page is no longer built, so an address that slips past the redirect gets a 404 rather than the old text.
 - `/vi|en/cancellation` is no longer listed in the sitemap.
 
@@ -33,9 +34,9 @@ All values are in one file, `src/content/legal/values.ts`. A page whose text wou
 | Placeholder | VI | EN | Note |
 | --- | --- | --- | --- |
 | `{{LEGAL_NAME}}` | Phùng Xuân Đức | Phùng Xuân Đức | As given. |
-| `{{ADDRESS}}` | Đông viên - Hữu Văn - Chương Mỹ - Hà Nội | Đông viên - Hữu Văn - Chương Mỹ - Hà Nội | As on the registration papers (CEO, 16/12/2026), written exactly as given. See point A2. |
+| `{{ADDRESS}}` | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | As on the registration papers, with "Đông Viên" capitalised and the country added (CEO, 16/12/2026). See point A2. |
 | `{{PHONE}}` | +84949908456 | +84949908456 | As given. |
-| `{{EFFECTIVE_DATE}}` | 15/12/2026 | 15 December 2026 | In the directive's formats. Before production it must be set to the release day (see point C5). |
+| `{{EFFECTIVE_DATE}}` | 15/12/2026 on this preview | 15 December 2026 on this preview | The production release day (CEO, 16/12/2026), in the directive's formats. On the release day it is set to that day before the merge (see point C5). |
 | `{{VN_REFUND_DAYS}}` | 7 | 7 | The texts already say "ngày" / "days". |
 | `{{ZOHO_REGION}}` | Hoa Kỳ | United States | Named like the other US rows of the same table (Clerk, OpenAI). |
 | `{{LANDING_COOKIES}}` | see below | see below | Written by the developer; the corrected text was approved by the CEO on 16/12/2026. |
@@ -82,6 +83,7 @@ Every word of the 8 texts below their front matter is shown as written, in the s
    - The directive writes it as "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật". It follows the footer's existing link style, with spacing between links instead of a "·".
    - This bottom row already had Terms and Privacy links, labelled "Điều khoản sử dụng / Terms of service" and "Quyền riêng tư / Privacy". They now use the directive's labels.
    - support@elynto.io was already in the footer, under the logo.
+   - The footer's Legal column showed "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" for the old page. It now shows "Chính sách hoàn tiền / Refund Policy" and opens the Refund Policy directly (CEO decision, 16/12/2026). The label is changed in the footer only; other pages still use the old name (see point A1).
 5. **Header:** the existing nav gets one more link, "Bảng giá" / "Pricing", in the same style (also in the mobile menu).
 
 No typos found in the 8 files. No em or en dash.
@@ -92,15 +94,13 @@ The developer may not change the CEO's words or the existing pages, so these nee
 
 ### A. Before submitting the domain to Paddle
 
-1. **Done: one refund document.** The old "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" page now redirects to the Refund Policy (CEO decision, 16/12/2026; see Routes). What still describes the old page, which the developer may not change:
-   - The footer label "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" is unchanged and now opens the Refund Policy.
+1. **Done: one refund document.** The old "Hủy dịch vụ và hoàn tiền / Cancellation & refunds" page now redirects to the Refund Policy, and the footer's Legal column names and links the Refund Policy in its place (CEO decisions, 16/12/2026; see Routes). What still describes the old page, which the developer may not change without an OK:
+   - The Help Center and the Contact page's "Thanh toán và hủy dịch vụ / Billing and cancellation" section link to it with its old name, "Hủy dịch vụ và hoàn tiền / Cancellation & refunds".
    - The FAQ answer still says "Trang Hủy dịch vụ & hoàn tiền hướng dẫn gửi yêu cầu và xử lý vấn đề thanh toán" / "The Cancellation & refunds page explains how to submit a request or raise a billing issue", but that page no longer exists.
-   - The Cookies page card still describes it as "Cách yêu cầu hủy, phản ánh vấn đề thanh toán và trao đổi về xử lý dữ liệu của bạn" / "How to request cancellation, raise a billing issue and ask about the handling of your data". The Refund Policy says nothing about data handling.
+   - The Cookies page card still describes it as "Cách yêu cầu hủy, phản ánh vấn đề thanh toán và trao đổi về xử lý dữ liệu của bạn" / "How to request cancellation, raise a billing issue and ask about the handling of your data".
    - The old page's how-to-cancel steps (email subject "Yêu cầu hủy dịch vụ") are gone. Cancelling is now covered only by Terms §4 and the Pricing FAQ ("Hủy gia hạn … trong Cài đặt › Thanh toán").
-   - If wanted: rename the footer label to "Chính sách hoàn tiền / Refund Policy" (or remove it as a duplicate of the bottom row), and update the FAQ answer and the Cookies card.
-2. **Address: now as on the registration papers** ("Đông viên - Hữu Văn - Chương Mỹ - Hà Nội", CEO, 16/12/2026), shown exactly as given. Two small questions remain:
-   - "Đông viên" has a lowercase "viên"; a place name is usually written "Đông Viên". It is kept as given.
-   - No country is named. On the English pages and for Paddle's international review, ", Việt Nam" / ", Vietnam" would make it clear. Please also make sure it matches, character for character, what is entered in Paddle.
+   - If wanted: use the name "Chính sách hoàn tiền / Refund Policy" in those links too, and update the FAQ answer and the Cookies card.
+2. **Done: address.** Now "Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam" in both languages (CEO, 16/12/2026). Please make sure it matches, character for character, what is entered in Paddle.
 3. **Legal identity.**
    - Check that "Phùng Xuân Đức" matches the Paddle seller account exactly.
    - No tax code (MST) or business registration number appears anywhere. Vietnamese e-commerce rules may expect one, and possibly a Ministry of Industry and Trade notice; check with an adviser.
@@ -155,11 +155,11 @@ The developer may not change the CEO's words or the existing pages, so these nee
 2. **Pricing FAQ:** "Our database is in Singapore" is true, but other providers process data elsewhere (Privacy §3).
 3. **Privacy email subject:** Privacy says subject "Privacy" / tiêu đề "Bảo mật"; the Contact page says "Privacy request" / "Yêu cầu quyền riêng tư". "Bảo mật" also means security.
 4. **Duplicate footer labels:**
-   - the Legal column keeps "Điều khoản sử dụng" and "Quyền riêng tư";
+   - the Legal column keeps "Điều khoản sử dụng" and "Quyền riêng tư" (its third link, "Chính sách hoàn tiền", now matches the bottom line);
    - the new bottom line says "Điều khoản" and "Chính sách bảo mật" for the same pages;
    - the home FAQ says "Chính sách quyền riêng tư";
    - renaming them would change existing labels.
-5. **Effective date:** set to 15/12/2026, the day the values were given. Production has not shipped yet, so on the release day the date, the sitemap `lastmod` and the dates the tests expect are all moved to that day.
+5. **Effective date:** it is the production release day (CEO, 16/12/2026). This preview still shows 15/12/2026. On the release day, both lines of `EFFECTIVE_DATE` in `src/content/legal/values.ts` are set to that day; the pages, the sitemap `lastmod` and the tests all follow from it, and a unit test checks that the two languages give the same real day.
 6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published in 3 documents (6 pages).
 7. **EU/UK:** for EU/UK buyers, no EU/UK representative and no transfer safeguards for China (DeepSeek) and the US are named. Low risk for Paddle.
 8. **Spelling style:** the texts use British spelling ("e-mail", "organisation") while the rest of the site uses "email", "organization".
@@ -172,10 +172,10 @@ The developer may not change the CEO's words or the existing pages, so these nee
 - **Placeholder filling, the "never publish `{{`" rule, titles and descriptions:** `src/lib/legal/docs.ts`.
 - **Pages:** `src/components/legal/LegalView.tsx`, `src/components/legal/Inline.tsx`. They use the site's existing header, footer, title band, button and table styles.
 - **Route:** `src/app/[lang]/[page]/page.tsx` (each page's `<title>` and meta description come from its text; the redirected Cancellation page is no longer built).
-- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` 2026-12-15 and without the redirected Cancellation page.
+- **Sitemap:** `src/app/sitemap.ts`, with `lastmod` from the effective date (2026-12-15 on this preview) and without the redirected Cancellation page.
 - **Redirects:** `next.config.ts` (the directive's Vietnamese routes, and the old Cancellation page → Refund Policy).
 - **Header:** `src/components/layout/SiteHeader.tsx`, adding "Bảng giá / Pricing".
-- **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật" (shown as spaced links).
+- **Footer:** `src/components/layout/SiteFooter.tsx`, with the bottom line "Bảng giá · Điều khoản · Chính sách hoàn tiền · Chính sách bảo mật" (shown as spaced links), and the Legal column's old Cancellation link replaced by "Chính sách hoàn tiền / Refund Policy".
 - **Labels:** `src/content/{vi,en}.ts`, `src/content/types.ts`, `src/content/pages/{vi,en,legal}.ts`, `src/lib/pages.ts`.
 - **Tests:**
   - new: `tests/legal.spec.ts`, `tests/unit/legal.test.cjs`;
@@ -198,11 +198,11 @@ These checks ran on a local production build of the branch, because the preview 
 | Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
 | Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes, the redirected Cancellation page) returns 200 after its redirect: 55 different links across the 38 pages of the sitemap. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
 | No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
-| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15. |
+| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-15, taken from the effective date. |
 | UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
 | Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, with each focused item's whole focus ring visible (tested item by item). Links into the other language are marked with their language. As on the site's existing pages, an in-text link or a tall table can scroll partly under the sticky header when reached with the keyboard. |
 | Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
-| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 29 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. One full run on 16/12 had a timing failure in the home page's demo test, which these changes do not touch. It then passed 20 times out of 20 on its own and in a full re-run. |
+| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 30 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. One full run on 16/12 had a timing failure in the home page's demo test, which these changes do not touch. It then passed 20 times out of 20 on its own and in a full re-run. |
 | HTTPS | Served by Vercel over HTTPS. The preview link could not be opened from the build machine, so please confirm when opening it. |
 
 ### Independent review
@@ -222,6 +222,6 @@ The rest is listed above for the CEO.
 
 ## Next steps
 
-1. **CEO:** answer the two address questions (A2), and say whether to change the footer label, FAQ answer and Cookies card that still describe the old page (A1).
-2. **CEO:** decide A3 to A6 before the domain is submitted to Paddle; review B when convenient.
-3. **CEO:** give an explicit OK on this preview. Then, on the release day, the effective date is set to that day, and the change is merged into main and deployed to production.
+1. **CEO:** say whether to use the name "Chính sách hoàn tiền / Refund Policy" in the Help Center and Contact links too, and to update the FAQ answer and the Cookies card (A1).
+2. **CEO:** decide A3 to A6 before the domain is submitted to Paddle; review B before the Paddle submission.
+3. **CEO:** give an explicit OK on this preview. Then, on the release day, only the effective date is changed to that day, the tests are run again, and the change is merged into main and deployed to production.
