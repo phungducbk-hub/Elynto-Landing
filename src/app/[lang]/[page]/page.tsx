@@ -14,8 +14,14 @@ export const dynamicParams = false;
 /** Pages that exist only once the CEO's text for them is complete (no unanswered placeholder). */
 const newLegalPages: InfoPageKey[] = ["pricing", "refund-policy"];
 
+/** Pages that now redirect elsewhere (next.config.ts): not built, so an address the redirect misses gets a 404. */
+const movedPages: InfoPageKey[] = ["cancellation"];
+
 export function generateStaticParams() {
-  return infoPageKeys.filter((page) => !newLegalPages.includes(page) || isLegalPageReady(page as "pricing" | "refund-policy")).map((page) => ({ page }));
+  return infoPageKeys
+    .filter((page) => !movedPages.includes(page))
+    .filter((page) => !newLegalPages.includes(page) || isLegalPageReady(page as "pricing" | "refund-policy"))
+    .map((page) => ({ page }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

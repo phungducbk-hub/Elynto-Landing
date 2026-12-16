@@ -151,7 +151,7 @@ test.describe("legal pages and pricing", () => {
     }
   });
 
-  test("the directive's Vietnamese routes redirect to the site's /vi pages", async ({ request }) => {
+  test("the directive's Vietnamese routes and the old Cancellation page redirect to the legal pages", async ({ request }) => {
     for (const [from, to] of [["/bang-gia", "/vi/pricing"], ["/dieu-khoan", "/vi/terms"], ["/chinh-sach-bao-mat", "/vi/privacy"], ["/chinh-sach-hoan-tien", "/vi/refund-policy"]]) {
       const res = await request.get(from, { maxRedirects: 0 });
       expect(res.status(), from).toBe(307);
@@ -162,6 +162,8 @@ test.describe("legal pages and pricing", () => {
       const res = await request.get(`/${lang}/cancellation?utm_source=test`, { maxRedirects: 0 });
       expect(res.status()).toBe(307);
       expect(res.headers().location).toBe(`/${lang}/refund-policy?utm_source=test`);
+      // The old page is no longer built: an address that slips past the redirect finds nothing.
+      expect((await request.get(`/${lang}/%63ancellation`, { maxRedirects: 0 })).status()).toBe(404);
     }
     // The Vietnamese texts link with these routes: each lands on its page.
     for (const from of ["/bang-gia", "/dieu-khoan", "/chinh-sach-bao-mat", "/chinh-sach-hoan-tien"]) expect((await request.get(from)).status(), from).toBe(200);

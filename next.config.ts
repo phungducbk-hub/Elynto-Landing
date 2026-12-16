@@ -10,7 +10,8 @@ const legalShortRoutes = {
 
 /**
  * The old "Cancellation & refunds" page now leads to the Refund Policy (CEO decision, 16/12/2026), so the site has one
- * refund text. Every link to it (footer, Help Center) follows this redirect; the sitemap leaves the old address out.
+ * refund text. Every link to it (footer Legal column; Help Center, Contact and Cookies pages) follows this redirect.
+ * The page is no longer built (src/app/[lang]/[page]/page.tsx) or listed in the sitemap.
  */
 const movedPages = {
   "/:lang(vi|en)/cancellation": "/:lang/refund-policy",
