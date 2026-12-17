@@ -1,6 +1,6 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (17/12/2026): released, including the `ely_intent` update.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). The CEO approved the preview of that update (commit ac8eba2), and it went to production unchanged on 17/12/2026; the live Privacy pages were checked.
+**Status (17/12/2026): released, including the `ely_intent` update.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). The CEO approved the preview of that update (commit ac8eba2), and it went to production unchanged on 17/12/2026; the live Privacy pages were checked. On 17/12/2026 the CEO chose to date the Privacy Policy 17/12/2026, its own date, while the other pages keep 16/12/2026. That change is on a Preview deployment only and waits for the CEO's explicit OK before production.
 
 | Page | State |
 | --- | --- |
@@ -21,7 +21,12 @@
 - **Checks:** 164 end-to-end tests pass and 2 are skipped by design; 30 unit tests pass; lint and typecheck as before. The test now also checks that both Privacy pages name `ely_intent`.
 - **For the CEO (reported, not changed):**
   - **`ely_intent` is not set by elynto.io.** The website's Pricing page has one trial button per plan, but every button opens the same sign-up page and passes no plan, interval or currency. So on elynto.io nothing writes `ely_intent`. If the app sets it (for example on its own pricing or checkout page), the text is right as it stands. If the website is meant to set it, that is a new cookie and a change to the trial buttons, which the directive does not allow without a CEO decision.
-  - **Date at the top of the Privacy Policy.** It shows 16/12/2026, the effective date shared by all 8 pages. The update went live on 17/12/2026 (Vietnam time), exactly as in the approved preview. Privacy §10 ("The date at the top shows the latest version") calls for 17/12/2026 on the Privacy pages. Open decision: move all 8 pages to 17/12/2026, give Privacy its own date, or keep 16/12/2026.
+  - **Date at the top of the Privacy Policy.** It showed 16/12/2026, the effective date shared by all 8 pages, while the update went live on 17/12/2026 (Vietnam time), exactly as in the approved preview. Privacy §10 says "The date at the top shows the latest version".
+- **Decided 17/12/2026 (CEO): the Privacy Policy gets its own date, 17/12/2026.**
+  - Both Privacy pages now say "Cập nhật lần cuối: 17/12/2026" / "Last updated: 17 December 2026", and the sitemap gives them `lastmod` 2026-12-17.
+  - Pricing, Terms and Refund keep 16/12/2026 (sitemap 2026-12-16). A pixel comparison shows the Terms page unchanged.
+  - How: `legalPageValues` in `src/content/legal/values.ts` holds values for one page; `src/lib/legal/docs.ts` uses them before the shared ones. Only the Privacy Policy's date is there, and a unit test checks that each page's two dates are the same real day.
+  - Before/after: the top of the Privacy page in VI and EN on desktop 1440, and in VI on mobile 390.
 
 ## Routes
 
@@ -50,7 +55,7 @@ All values are in one file, `src/content/legal/values.ts`. A page whose text wou
 | `{{LEGAL_NAME}}` | Phùng Xuân Đức | Phùng Xuân Đức | As given. |
 | `{{ADDRESS}}` | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam | As on the registration papers, with "Đông Viên" capitalised and the country added (CEO, 16/12/2026). See point A2. |
 | `{{PHONE}}` | +84949908456 | +84949908456 | As given. |
-| `{{EFFECTIVE_DATE}}` | 16/12/2026 | 16 December 2026 | The production release day (CEO, 16/12/2026), in the directive's formats (see point C5). |
+| `{{EFFECTIVE_DATE}}` | 16/12/2026 (Privacy: 17/12/2026) | 16 December 2026 (Privacy: 17 December 2026) | The production release day (CEO, 16/12/2026), in the directive's formats. The Privacy Policy has its own date, the day its update went live (CEO, 17/12/2026). See point C5. |
 | `{{VN_REFUND_DAYS}}` | 7 | 7 | The texts already say "ngày" / "days". |
 | `{{ZOHO_REGION}}` | Hoa Kỳ | United States | Named like the other US rows of the same table (Clerk, OpenAI). |
 | `{{LANDING_COOKIES}}` | see below | see below | Written by the developer; the corrected text was approved by the CEO on 16/12/2026. |
@@ -174,7 +179,7 @@ The developer may not change the CEO's words or the existing pages, so these nee
    - the new bottom line says "Điều khoản" and "Chính sách bảo mật" for the same pages;
    - the home FAQ says "Chính sách quyền riêng tư";
    - renaming them would change existing labels.
-5. **Effective date:** it is the production release day (CEO, 16/12/2026). It was set to 16/12/2026 on the release day. Both lines of `EFFECTIVE_DATE` in `src/content/legal/values.ts` hold it; the pages, the sitemap `lastmod` and the tests all follow from it, and a unit test checks that the two languages give the same real day.
+5. **Effective date:** it is the production release day (CEO, 16/12/2026). It was set to 16/12/2026 on the release day. Both lines of `EFFECTIVE_DATE` in `src/content/legal/values.ts` hold it; the pages, the sitemap `lastmod` and the tests all follow from it, and a unit test checks that the two languages give the same real day. The Privacy Policy has its own date in `legalPageValues` (17/12/2026, CEO decision of 17/12/2026); when a page's text changes later, its own date goes there.
 6. **Phone number:** shown as given; "+84 949 908 456" would be easier to read. It is a mobile number, published in 3 documents (6 pages).
 7. **EU/UK:** for EU/UK buyers, no EU/UK representative and no transfer safeguards for China (DeepSeek) and the US are named. Low risk for Paddle.
 8. **Spelling style:** the texts use British spelling ("e-mail", "organisation") while the rest of the site uses "email", "organization".
@@ -213,11 +218,11 @@ These checks ran on a local production build of the branch, because the preview 
 | Pricing numbers | All 234 table cells (pricing and privacy tables, both languages) equal the files. A unit test checks the pricing tables cell by cell. |
 | Links | Every internal link (header, footer, in-page, cross-links, the 4 directive routes, the redirected Cancellation page) returns 200 after its redirect: 55 different links across the 38 pages of the sitemap. `https://paddle.net` and `https://www.paddle.com/legal/checkout-buyer-terms` are exactly as written. They could not be opened from the build machine (network policy), so please click them once on the preview. |
 | No `{{`, no em/en dash | Checked on all 8 pages (HTML and text) and in the sources, by automated tests. |
-| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` 2026-12-16, taken from the effective date. |
+| Titles, descriptions, sitemap | Each page has its own `<title>` ("Điều khoản sử dụng - Elynto", …) and a meta description from its first paragraph. The sitemap lists all 8 with `lastmod` from each page's date: 2026-12-17 for Privacy, 2026-12-16 for the others. |
 | UTM forwarding | `/en/pricing?utm_source=…&utm_campaign=…` → trial button opens `https://beta.elynto.io/sign-up?utm_source=…&utm_campaign=…`. |
 | Accessibility | axe: no violation of any level on all 8 pages, desktop and mobile. Keyboard: the contents list fits the screen and scrolls inside itself, with each focused item's whole focus ring visible (tested item by item). Links into the other language are marked with their language. As on the site's existing pages, an in-text link or a tall table can scroll partly under the sticky header when reached with the keyboard. |
 | Lighthouse, pricing | Mobile: Performance 91 (VI) / 93 (EN), Accessibility 100. Desktop: 100 / 100. Best Practices 100. SEO shows 66 only because preview builds are deliberately `noindex`. |
-| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 30 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. One full run on 16/12 had a timing failure in the home page's demo test, which these changes do not touch. It then passed 20 times out of 20 on its own and in a full re-run. |
+| Test suites | 166 end-to-end tests (desktop 1440 and mobile Pixel 7): 164 pass and 2 are skipped by design (each runs on one screen size only). 30 unit tests pass. Lint and typecheck are clean, apart from 2 warnings already on main. One full run on 16/12 had a timing failure in the home page's demo test, which these changes do not touch. It then passed 20 times out of 20 on its own and in a full re-run. On 17/12, with the Privacy date change, the same test failed once more in a full run and once in 20 runs on its own, then passed 12 times out of 12. It is a timing-sensitive test of the home page demo, which none of the legal-page changes touch. |
 | HTTPS | Served by Vercel over HTTPS. The preview link could not be opened from the build machine, so please confirm when opening it. |
 
 ### Independent review

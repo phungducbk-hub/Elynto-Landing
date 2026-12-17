@@ -33,3 +33,15 @@ export const legalValues: Record<Locale, Record<string, string | null>> = {
       "**On elynto.io:** the `elynto-lang` cookie (1 year) remembers the language you chose. Browser storage keeps `elynto-lang` (a copy of that choice), `elynto-stats-consent` (your statistics choice) and, if you refuse statistics, `elynto-stats-optout` (records the refusal until you change it). Only if you allow statistics: `elynto-vid` (a random browser ID, until you clear it), `elynto-visit` (the current visit; a new one starts after 30 minutes without activity) and `ely_attr` (the campaign tags, first page and referring domain of your first visit from a campaign link, 30 days). The website loads no third-party scripts or embeds. The `elynto_stats` cookie (30 days) is used only when the site owner signs in to the internal statistics page.",
   },
 };
+
+/**
+ * Values that differ for one page, used before the shared ones above. The Privacy Policy changed after the first
+ * release (the §8 `ely_intent` bullet, live 17/12/2026), so its date at the top is that day, as its §10 says the date
+ * shows the latest version (CEO, 17/12/2026). The other pages keep the shared EFFECTIVE_DATE.
+ */
+export const legalPageValues: Partial<Record<"pricing" | "terms" | "refund-policy" | "privacy", Record<Locale, Record<string, string>>>> = {
+  privacy: {
+    vi: { EFFECTIVE_DATE: "17/12/2026" },
+    en: { EFFECTIVE_DATE: "17 December 2026" },
+  },
+};

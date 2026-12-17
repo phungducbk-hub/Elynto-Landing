@@ -6,7 +6,7 @@ import { refund_en } from "@/content/legal/refund.en";
 import { refund_vi } from "@/content/legal/refund.vi";
 import { terms_en } from "@/content/legal/terms.en";
 import { terms_vi } from "@/content/legal/terms.vi";
-import { legalValues } from "@/content/legal/values";
+import { legalPageValues, legalValues } from "@/content/legal/values";
 import type { Locale } from "@/lib/i18n";
 import { parseBlocks, plainText, splitFrontMatter, type Block } from "./markdown";
 
@@ -26,8 +26,9 @@ export function isLegalKey(key: string): key is LegalKey {
   return (legalKeys as readonly string[]).includes(key);
 }
 
-function fill(text: string, lang: Locale) {
-  return text.replace(/\{\{([A-Z_]+)\}\}/g, (token, name: string) => legalValues[lang][name] ?? token);
+/** Fills each placeholder with the page's own value if it has one (e.g. the Privacy Policy's date), else the shared one. */
+function fill(text: string, lang: Locale, key: LegalKey) {
+  return text.replace(/\{\{([A-Z_]+)\}\}/g, (token, name: string) => legalPageValues[key]?.[lang]?.[name] ?? legalValues[lang][name] ?? token);
 }
 
 export type LegalDoc = {
@@ -46,11 +47,11 @@ export function getLegalDoc(key: LegalKey, lang: Locale): LegalDoc | null {
   const source = sources[key]?.[lang];
   if (!source) return null;
   const { meta, body } = splitFrontMatter(source);
-  const filled = fill(body, lang);
+  const filled = fill(body, lang, key);
   if (filled.includes("{{")) return null;
 
   const blocks = parseBlocks(filled);
-  const updated = fill(meta.updated ?? "", lang);
+  const updated = fill(meta.updated ?? "", lang, key);
   // The meta description is the page's first paragraph, skipping a "**Last updated:** <date>" line.
   const intro = blocks
     .flatMap((block) => (block.type === "p" ? [plainText(block.lines.join(" "))] : []))

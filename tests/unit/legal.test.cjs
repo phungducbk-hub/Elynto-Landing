@@ -18,7 +18,7 @@ Module._resolveFilename = function (request, ...rest) {
 
 const { parseBlocks, splitFrontMatter } = require('../../src/lib/legal/markdown.ts');
 const { getLegalDoc, isLegalPageReady, legalLastModified } = require('../../src/lib/legal/docs.ts');
-const { legalValues } = require('../../src/content/legal/values.ts');
+const { legalPageValues, legalValues } = require('../../src/content/legal/values.ts');
 const sources = {
   'pricing.en': require('../../src/content/legal/pricing.en.ts').pricing_en,
   'pricing.vi': require('../../src/content/legal/pricing.vi.ts').pricing_vi,
@@ -65,23 +65,33 @@ test('every page is published in both languages with every placeholder filled', 
   assert.equal(getLegalDoc('refund-policy', 'en').updated, legalValues.en.EFFECTIVE_DATE);
 });
 
-test('the effective date is one real day, written in each language\'s format', () => {
-  // It is set to the production release day (CEO 16/12/2026): VI dd/MM/yyyy, EN "d Month yyyy".
-  const vi = legalValues.vi.EFFECTIVE_DATE.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  assert.ok(vi, legalValues.vi.EFFECTIVE_DATE);
-  const [day, month, year] = [Number(vi[1]), Number(vi[2]), Number(vi[3])];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  assert.deepEqual([date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()], [day, month, year]);
+test('each page\'s date is one real day, written in each language\'s format', () => {
+  // The release day (CEO 16/12/2026), VI dd/MM/yyyy and EN "d Month yyyy"; the Privacy Policy has its own date, the
+  // day its ely_intent update went live (CEO 17/12/2026).
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  assert.equal(legalValues.en.EFFECTIVE_DATE, `${day} ${months[month - 1]} ${year}`);
-  assert.equal(legalLastModified('terms'), date.toISOString().slice(0, 10));
+  for (const key of Object.values(docKeys)) {
+    const own = legalPageValues[key];
+    const expected = { vi: own?.vi.EFFECTIVE_DATE ?? legalValues.vi.EFFECTIVE_DATE, en: own?.en.EFFECTIVE_DATE ?? legalValues.en.EFFECTIVE_DATE };
+    assert.equal(getLegalDoc(key, 'vi').updated, expected.vi, key);
+    assert.equal(getLegalDoc(key, 'en').updated, expected.en, key);
+    const vi = expected.vi.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    assert.ok(vi, `${key}: ${expected.vi}`);
+    const [day, month, year] = [Number(vi[1]), Number(vi[2]), Number(vi[3])];
+    const date = new Date(Date.UTC(year, month - 1, day));
+    assert.deepEqual([date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()], [day, month, year], key);
+    assert.equal(expected.en, `${day} ${months[month - 1]} ${year}`, key);
+    assert.equal(legalLastModified(key), date.toISOString().slice(0, 10), key);
+  }
+  // Only the Privacy Policy has its own date.
+  assert.deepEqual(Object.keys(legalPageValues), ['privacy']);
+  assert.notEqual(getLegalDoc('privacy', 'vi').updated, getLegalDoc('terms', 'vi').updated);
 });
 
 test('the shown words are the source words with only the placeholders replaced', () => {
   for (const [file, key] of Object.entries(docKeys)) {
     for (const lang of ['en', 'vi']) {
       const { body } = splitFrontMatter(sources[`${file}.${lang}`]);
-      const filled = body.replace(/\{\{([A-Z_]+)\}\}/g, (_, name) => legalValues[lang][name]);
+      const filled = body.replace(/\{\{([A-Z_]+)\}\}/g, (_, name) => legalPageValues[key]?.[lang]?.[name] ?? legalValues[lang][name]);
       assert.deepEqual(getLegalDoc(key, lang).blocks, parseBlocks(filled), `${file}.${lang}`);
     }
   }

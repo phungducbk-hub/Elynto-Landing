@@ -1,27 +1,30 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { siteConfig } from "@/config/site";
-import { legalValues } from "@/content/legal/values";
+import { legalPageValues, legalValues } from "@/content/legal/values";
 
 const pricing = {
   vi: { title: "Bảng giá - Elynto", h1: "Bảng giá", button: "Dùng thử miễn phí 14 ngày", prices: ["199.000 ₫", "149.000 ₫", "259.000 ₫", "129.000 ₫", "449.000 ₫"], footer: ["Bảng giá", "Điều khoản", "Chính sách hoàn tiền", "Chính sách bảo mật"], header: "Bảng giá" },
   en: { title: "Pricing - Elynto", h1: "Pricing", button: "Start free 14-day trial", prices: ["$15", "$12", "$20", "$10", "$16", "$6", "$19"], footer: ["Pricing", "Terms", "Refund Policy", "Privacy"], header: "Pricing" },
 } as const;
 
-// The effective date is the production release day (CEO 16/12/2026), so the tests read it from the values file.
+// The effective date is the production release day (CEO 16/12/2026), so the tests read it from the values file. The
+// Privacy Policy has its own date, the day its ely_intent update went live (CEO 17/12/2026).
 const effective = { vi: legalValues.vi.EFFECTIVE_DATE!, en: legalValues.en.EFFECTIVE_DATE! };
+const privacyDate = { vi: legalPageValues.privacy!.vi.EFFECTIVE_DATE, en: legalPageValues.privacy!.en.EFFECTIVE_DATE };
+const isoDate = (vi: string) => vi.split("/").reverse().join("-");
 const address = "Đông Viên - Hữu Văn - Chương Mỹ - Hà Nội - Việt Nam";
 
 const legal = {
   vi: [
     { path: "/vi/terms", title: "Điều khoản sử dụng - Elynto", h1: "Điều khoản sử dụng", sections: 14, text: ["Phùng Xuân Đức", address, "+84949908456", effective.vi] },
     { path: "/vi/refund-policy", title: "Chính sách hoàn tiền - Elynto", h1: "Chính sách hoàn tiền", sections: 4, text: ["Trong vòng 7 ngày kể từ lần thanh toán đầu tiên", "+84949908456", effective.vi] },
-    { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", "ely_intent", effective.vi] },
+    { path: "/vi/privacy", title: "Chính sách bảo mật - Elynto", h1: "Chính sách bảo mật", sections: 11, text: ["Phùng Xuân Đức", "Hoa Kỳ", "elynto-stats-consent", "ely_intent", privacyDate.vi] },
   ],
   en: [
     { path: "/en/terms", title: "Terms of Service - Elynto", h1: "Terms of Service", sections: 14, text: ["Phùng Xuân Đức", address, "+84949908456", effective.en] },
     { path: "/en/refund-policy", title: "Refund Policy - Elynto", h1: "Refund Policy", sections: 4, text: ["Within 7 days of the first payment", "+84949908456", effective.en] },
-    { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", "ely_intent", effective.en] },
+    { path: "/en/privacy", title: "Privacy Policy - Elynto", h1: "Privacy Policy", sections: 11, text: ["Phùng Xuân Đức", "United States", "elynto-stats-consent", "ely_intent", privacyDate.en] },
   ],
 } as const;
 
@@ -180,7 +183,10 @@ test.describe("legal pages and pricing", () => {
   test("no published page shows a placeholder, and the sitemap dates them", async ({ request }) => {
     for (const path of allPages) expect(await (await request.get(path)).text(), path).not.toContain("{{");
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of allPages) expect(sitemap, path).toMatch(new RegExp(`${path}</loc>(?:(?!</url>)[\\s\\S])*<lastmod>${effective.vi.split("/").reverse().join("-")}</lastmod>`));
+    for (const path of allPages) {
+      const date = isoDate(path.endsWith("/privacy") ? privacyDate.vi : effective.vi);
+      expect(sitemap, path).toMatch(new RegExp(`${path}</loc>(?:(?!</url>)[\\s\\S])*<lastmod>${date}</lastmod>`));
+    }
     expect(sitemap).not.toContain("/cancellation");
   });
 });
