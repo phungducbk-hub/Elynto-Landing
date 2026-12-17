@@ -1,13 +1,13 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (16/12/2026): released, with one text update on a Preview deployment.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). That update is on a Preview deployment only and waits for the CEO's explicit OK before production.
+**Status (17/12/2026): released, including the `ely_intent` update.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). The CEO approved the preview of that update (commit ac8eba2), and it went to production unchanged on 17/12/2026; the live Privacy pages were checked.
 
 | Page | State |
 | --- | --- |
 | Pricing (VI, EN) | Built from the CEO's files. |
 | Terms of Service (VI, EN) | Built from the CEO's files. Replaces the old Terms page at the same address. |
 | Refund Policy (VI, EN) | Built from the CEO's files. New page. |
-| Privacy Policy (VI, EN) | Built from the CEO's files. Replaces the old Privacy page at the same address. Updated 16/12/2026 evening with the `ely_intent` bullet (preview only). |
+| Privacy Policy (VI, EN) | Built from the CEO's files. Replaces the old Privacy page at the same address. Updated with the `ely_intent` bullet (live 17/12/2026). |
 
 ## Update of 16/12/2026 evening: `ely_intent` cookie in Privacy §8
 
@@ -21,7 +21,7 @@
 - **Checks:** 164 end-to-end tests pass and 2 are skipped by design; 30 unit tests pass; lint and typecheck as before. The test now also checks that both Privacy pages name `ely_intent`.
 - **For the CEO (reported, not changed):**
   - **`ely_intent` is not set by elynto.io.** The website's Pricing page has one trial button per plan, but every button opens the same sign-up page and passes no plan, interval or currency. So on elynto.io nothing writes `ely_intent`. If the app sets it (for example on its own pricing or checkout page), the text is right as it stands. If the website is meant to set it, that is a new cookie and a change to the trial buttons, which the directive does not allow without a CEO decision.
-  - **Date at the top of the Privacy Policy.** It shows 16/12/2026, the effective date shared by all 8 pages. If this update goes live on 16/12, it stays correct. If it goes live later, Privacy §10 ("The date at the top shows the latest version") calls for the later date on the Privacy pages. That would need either moving all 8 pages to the new date or giving Privacy its own date.
+  - **Date at the top of the Privacy Policy.** It shows 16/12/2026, the effective date shared by all 8 pages. The update went live on 17/12/2026 (Vietnam time), exactly as in the approved preview. Privacy §10 ("The date at the top shows the latest version") calls for 17/12/2026 on the Privacy pages. Open decision: move all 8 pages to 17/12/2026, give Privacy its own date, or keep 16/12/2026.
 
 ## Routes
 
