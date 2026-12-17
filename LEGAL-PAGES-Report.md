@@ -1,6 +1,6 @@
 # LEGAL-PAGES report: Terms, Refund Policy, Privacy Policy and Pricing on elynto.io
 
-**Status (17/12/2026): released, including the `ely_intent` update.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). The CEO approved the preview of that update (commit ac8eba2), and it went to production unchanged on 17/12/2026; the live Privacy pages were checked. On 17/12/2026 the CEO chose to date the Privacy Policy 17/12/2026, its own date, while the other pages keep 16/12/2026. That change is on a Preview deployment only and waits for the CEO's explicit OK before production.
+**Status (17/12/2026): released, including the `ely_intent` update.** The CEO approved the preview of commit d4cc1be for production on 16/12/2026. As agreed, the only change after that preview was the effective date, set to the release day (16/12/2026); the branch was then merged into main and deployed to production, and the live pages were checked. Since then, the Privacy Policy has a new `ely_intent` bullet in §8 (see "Update of 16/12/2026 evening"). The CEO approved the preview of that update (commit ac8eba2), and it went to production unchanged on 17/12/2026; the live Privacy pages were checked. On 17/12/2026 the CEO chose to date the Privacy Policy 17/12/2026, its own date, while the other pages keep 16/12/2026. The CEO approved that preview (commit c3b6509), and it went to production unchanged on 17/12/2026; the live dates and sitemap were checked.
 
 | Page | State |
 | --- | --- |
@@ -22,7 +22,7 @@
 - **For the CEO (reported, not changed):**
   - **`ely_intent` is not set by elynto.io.** The website's Pricing page has one trial button per plan, but every button opens the same sign-up page and passes no plan, interval or currency. So on elynto.io nothing writes `ely_intent`. If the app sets it (for example on its own pricing or checkout page), the text is right as it stands. If the website is meant to set it, that is a new cookie and a change to the trial buttons, which the directive does not allow without a CEO decision.
   - **Date at the top of the Privacy Policy.** It showed 16/12/2026, the effective date shared by all 8 pages, while the update went live on 17/12/2026 (Vietnam time), exactly as in the approved preview. Privacy §10 says "The date at the top shows the latest version".
-- **Decided 17/12/2026 (CEO): the Privacy Policy gets its own date, 17/12/2026.**
+- **Decided 17/12/2026 (CEO), live 17/12/2026: the Privacy Policy gets its own date, 17/12/2026.**
   - Both Privacy pages now say "Cập nhật lần cuối: 17/12/2026" / "Last updated: 17 December 2026", and the sitemap gives them `lastmod` 2026-12-17.
   - Pricing, Terms and Refund keep 16/12/2026 (sitemap 2026-12-16). A pixel comparison shows the Terms page unchanged.
   - How: `legalPageValues` in `src/content/legal/values.ts` holds values for one page; `src/lib/legal/docs.ts` uses them before the shared ones. Only the Privacy Policy's date is there, and a unit test checks that each page's two dates are the same real day.
