@@ -140,7 +140,7 @@ test('client honors opt-out, DNT and GPC before storing an ID or sending demo ev
   }
 });
 
-test('signup and login use distinct verified routes, including older beta-root overrides', () => {
+test('signup and login use distinct verified routes, including older root-only overrides', () => {
   const keys = ['NEXT_PUBLIC_SIGNUP_URL', 'NEXT_PUBLIC_LOGIN_URL'];
   const original = new Map(keys.map(key => [key, process.env[key]]));
   const filename = require.resolve('../../src/config/site.ts');
@@ -148,8 +148,12 @@ test('signup and login use distinct verified routes, including older beta-root o
   try {
     delete process.env.NEXT_PUBLIC_SIGNUP_URL;
     delete process.env.NEXT_PUBLIC_LOGIN_URL;
-    assert.equal(load().signupUrl, 'https://beta.elynto.io/sign-up');
-    assert.equal(load().loginUrl, 'https://beta.elynto.io/sign-in');
+    assert.equal(load().signupUrl, 'https://app.elynto.io/sign-up');
+    assert.equal(load().loginUrl, 'https://app.elynto.io/sign-in');
+    process.env.NEXT_PUBLIC_SIGNUP_URL = 'https://app.elynto.io/?ref=landing';
+    process.env.NEXT_PUBLIC_LOGIN_URL = 'https://app.elynto.io';
+    assert.equal(load().signupUrl, 'https://app.elynto.io/sign-up?ref=landing');
+    assert.equal(load().loginUrl, 'https://app.elynto.io/sign-in');
     process.env.NEXT_PUBLIC_SIGNUP_URL = 'https://beta.elynto.io/?ref=landing';
     process.env.NEXT_PUBLIC_LOGIN_URL = 'https://beta.elynto.io';
     assert.equal(load().signupUrl, 'https://beta.elynto.io/sign-up?ref=landing');

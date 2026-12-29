@@ -88,8 +88,8 @@ assets/fonts/                 font dùng để vẽ ảnh Open Graph (SIL OFL)
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SIGNUP_URL` | `https://beta.elynto.io/sign-up` | Đích của mọi nút “Dùng thử miễn phí” |
-| `NEXT_PUBLIC_LOGIN_URL` | `https://beta.elynto.io/sign-in` | Đích của nút “Đăng nhập” |
+| `NEXT_PUBLIC_SIGNUP_URL` | `https://app.elynto.io/sign-up` | Đích của mọi nút “Dùng thử miễn phí” |
+| `NEXT_PUBLIC_LOGIN_URL` | `https://app.elynto.io/sign-in` | Đích của nút “Đăng nhập” |
 | `NEXT_PUBLIC_SITE_URL` | `https://elynto.io` | Canonical, sitemap, Open Graph |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | (trống) | Email hiện trên trang Liên hệ. Để trống thì ưu tiên hướng dẫn và lối vào dùng thử |
 | `SITE_INDEXABLE` | chỉ `true` trên Vercel Production | Cho phép công cụ tìm kiếm index |
