@@ -1,4 +1,4 @@
-// Verbatim copy of pricing.vi.md from the CEO's LEGAL-PAGES content folder (14/12/2026). Do not edit the words here:
+// Verbatim copy of pricing.vi.md from the CEO's LEGAL-PAGES content folder (29/12/2026). Do not edit the words here:
 // replace the whole text when the source file changes. Placeholders ({{...}}) are filled from ./values.ts.
 export const pricing_vi = `---
 title: Bảng giá
@@ -30,9 +30,8 @@ Trả theo tháng · 6 tháng · 12 tháng. Trả dài hạn giá mỗi tháng t
 | Số người mỗi cuộc họp | tối đa 4 người, 60 phút | tối đa 50 người, 3 giờ | tối đa 100 người, 4 giờ |
 | Dung lượng lưu trữ | 10 GB | 25 GB/seat, dùng chung | 50 GB/seat, dùng chung |
 | Kích thước tối đa mỗi tệp | 100 MB | 500 MB | 2 GB |
-| Khách mời miễn phí | 3 | 10 | 50% số seat |
 
-Dòng ghi chú dưới bảng: *Phút họp tính theo người tham gia: họp 1 giờ với 4 người dùng 240 phút. Khách mời không dùng credit và không tạo cuộc họp.*
+Dòng ghi chú dưới bảng: *Phút họp tính theo người tham gia: họp 1 giờ với 4 người dùng 240 phút.*
 
 **Tính năng có trong mọi gói:** công việc và dự án, chat, cuộc họp và gọi trực tiếp, lưu trữ và xem trước tệp, trợ lý AI (lệnh, giọng nói, tóm tắt, lập kế hoạch dự án), báo cáo workspace, ứng dụng tiếng Việt và tiếng Anh.
 
@@ -57,7 +56,7 @@ Dòng ghi chú dưới bảng: *Phút họp tính theo người tham gia: họp 
 ## Dùng thử miễn phí 14 ngày
 
 - Đầy đủ tính năng gói Team, không cần thẻ.
-- Hạn mức dùng thử: 500 credit AI (tối đa 60 credit mỗi ngày), tối đa 50 thành viên và 2 khách mời, 500 MB lưu trữ, tệp tối đa 5 MB, 300 phút họp, mỗi cuộc họp tối đa 5 người và 40 phút.
+- Hạn mức dùng thử: 500 credit AI (tối đa 60 credit mỗi ngày), tối đa 50 thành viên, 500 MB lưu trữ, tệp tối đa 5 MB, 300 phút họp, mỗi cuộc họp tối đa 5 người và 40 phút.
 - Hết 14 ngày mà chưa chọn gói: workspace chuyển sang chế độ chỉ xem, dữ liệu vẫn xem và xuất được.
 
 ## Câu hỏi thường gặp

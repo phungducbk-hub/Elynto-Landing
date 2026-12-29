@@ -1,4 +1,4 @@
-// Verbatim copy of pricing.en.md from the CEO's LEGAL-PAGES content folder (14/12/2026). Do not edit the words here:
+// Verbatim copy of pricing.en.md from the CEO's LEGAL-PAGES content folder (29/12/2026). Do not edit the words here:
 // replace the whole text when the source file changes. Placeholders ({{...}}) are filled from ./values.ts.
 export const pricing_en = `---
 title: Pricing
@@ -29,9 +29,8 @@ Monthly or yearly. Yearly costs less per month.
 | People per meeting | up to 4, 60 min | up to 50, 3 h | up to 100, 4 h |
 | Storage | 10 GB | 25 GB per seat, shared | 50 GB per seat, shared |
 | Max file size | 100 MB | 500 MB | 2 GB |
-| Free guests | 3 | 10 | 50% of seats |
 
-Note under the table: *Meeting minutes count per participant: a 1-hour meeting with 4 people uses 240 minutes. Guests use no credits and cannot start meetings.*
+Note under the table: *Meeting minutes count per participant: a 1-hour meeting with 4 people uses 240 minutes.*
 
 **Included in every plan:** work and projects, chat, meetings and direct calls, file storage and previews, AI assistant (commands, voice, summaries, project planning), workspace reports, app in English and Vietnamese.
 
@@ -46,7 +45,7 @@ Prices exclude taxes; applicable taxes are calculated at checkout. **Orders in U
 ## Free 14-day trial
 
 - All Team features, no card required.
-- Trial limits: 500 AI credits (up to 60 a day), up to 50 members and 2 guests, 500 MB storage, 5 MB per file, 300 meeting minutes, up to 5 people and 40 minutes per meeting.
+- Trial limits: 500 AI credits (up to 60 a day), up to 50 members, 500 MB storage, 5 MB per file, 300 meeting minutes, up to 5 people and 40 minutes per meeting.
 - If you do not choose a plan after 14 days, the workspace becomes read-only; your data stays available to view and export.
 
 ## FAQ
