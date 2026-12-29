@@ -10,6 +10,7 @@ import { getPages } from "@/content/pages";
 import type { Locale } from "@/lib/i18n";
 import type { LegalDoc, LegalKey } from "@/lib/legal/docs";
 import type { Block } from "@/lib/legal/markdown";
+import { planOfHeading, planSignupUrl } from "@/lib/plan-signup";
 import { Inline } from "./Inline";
 
 /** One "##" section: its heading and the blocks under it. */
@@ -240,9 +241,9 @@ export function PricingView({ lang, doc }: { lang: Locale; doc: LegalDoc }) {
   const buttonNote = sections.flatMap((s) => s.blocks).find((b) => b.type === "p" && BUTTON_PREFIXES.some((p) => b.lines[0].startsWith(p)));
   const buttonLabel = (buttonNote?.type === "p" && buttonNote.lines[0].match(/\*\*([^*]+)\*\*/)?.[1]) || getDictionary(lang).nav.startTrial;
 
-  const trialButton = (className: string) => (
+  const trialButton = (className: string, plan: string) => (
     <ButtonLink
-      href={siteConfig.signupUrl}
+      href={planSignupUrl(siteConfig.signupUrl, planOfHeading(plan))}
       className={className}
       dataAttrs={{ "data-track": "cta_click", "data-track-cta": "signup", "data-track-location": "pricing" }}
     >
@@ -289,7 +290,7 @@ export function PricingView({ lang, doc }: { lang: Locale; doc: LegalDoc }) {
 
 const RECOMMENDED = /\((recommended|đề xuất)\)/;
 
-function PlanTable({ header, rows, trialButton }: { header: string[]; rows: string[][]; trialButton: (className: string) => ReactNode }) {
+function PlanTable({ header, rows, trialButton }: { header: string[]; rows: string[][]; trialButton: (className: string, plan: string) => ReactNode }) {
   const plans = header.slice(1);
 
   return (
@@ -332,7 +333,7 @@ function PlanTable({ header, rows, trialButton }: { header: string[]; rows: stri
               <td className="px-5 py-5" />
               {plans.map((plan) => (
                 <td key={plan} className={`px-5 py-5 ${RECOMMENDED.test(plan) ? "bg-brand-50" : ""}`}>
-                  {trialButton("w-full")}
+                  {trialButton("w-full", plan)}
                 </td>
               ))}
             </tr>
@@ -359,7 +360,7 @@ function PlanTable({ header, rows, trialButton }: { header: string[]; rows: stri
                 </div>
               ))}
             </dl>
-            {trialButton("mt-5 w-full")}
+            {trialButton("mt-5 w-full", plan)}
           </li>
         ))}
       </ul>

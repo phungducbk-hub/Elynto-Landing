@@ -269,7 +269,7 @@ for (const lang of ["vi", "en"] as const) {
 
     test("product experience never links to private work", async ({ page }) => {
       await page.goto(`/${lang}`);
-      await expect(page.locator('a[href*="beta.elynto.io/work/"], a[href*="beta.elynto.io/projects/"]')).toHaveCount(0);
+      await expect(page.locator('a[href*="elynto.io/work/"], a[href*="elynto.io/projects/"]')).toHaveCount(0);
       await expect(page.locator("body")).not.toContainText("Phong Du");
       await expect(page.locator("body")).not.toContainText("ALEX INC");
     });
@@ -519,6 +519,37 @@ test.describe("UTM forwarding to the app", () => {
     } finally {
       release();
     }
+  });
+
+  test("the campaign stays in the address from page to page, up to a plan's button; nothing is stored", async ({ page }) => {
+    const leaving = await stubApp(page);
+    await page.goto(`/vi?${CAMPAIGN}&fbclid=abc`);
+    await page.locator('#site-footer a[href="/vi/pricing"]').first().click();
+    await page.waitForURL(/\/vi\/pricing/);
+    expect(new URL(page.url()).search).toBe(`?${CAMPAIGN}`);
+    await page.locator('#site-footer a[href="/vi/terms"]').first().click();
+    await page.waitForURL(/\/vi\/terms/);
+    expect(new URL(page.url()).search).toBe(`?${CAMPAIGN}`);
+    // A short Vietnamese route is redirected and keeps it too.
+    await page.goto(`/bang-gia?${CAMPAIGN}`);
+    await page.waitForURL(/\/vi\/pricing/);
+    expect(new URL(page.url()).search).toBe(`?${CAMPAIGN}`);
+    expect(await page.evaluate(() => JSON.stringify(window.localStorage) + JSON.stringify(window.sessionStorage) + document.cookie)).not.toContain("kiemtra");
+    await page.locator("main").getByRole("link", { name: "Dùng thử miễn phí 14 ngày" }).filter({ visible: true }).nth(1).click();
+    expect(await leftWith(leaving)).toEqual({ plan: "TEAM", interval: "12", utm_source: "test", utm_medium: "manual", utm_campaign: "kiemtra" });
+  });
+
+  test("without a campaign our own links are left as they are, and a section link does not reload the page", async ({ page }) => {
+    await page.goto("/en");
+    await page.locator('#site-footer a[href="/en/pricing"]').first().click();
+    await page.waitForURL(/\/en\/pricing/);
+    expect(new URL(page.url()).search).toBe("");
+    await page.goto(`/en/terms?${CAMPAIGN}`);
+    await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true));
+    await page.locator('main nav a[href="#section-2"]').first().click();
+    await expect.poll(() => new URL(page.url()).hash).toBe("#section-2");
+    expect(new URL(page.url()).search).toBe(`?${CAMPAIGN}`);
+    expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
   });
 
   test("without a campaign the sign-up link is left exactly as it is", async ({ page }) => {

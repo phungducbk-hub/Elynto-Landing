@@ -28,6 +28,8 @@ const legal = {
   ],
 } as const;
 
+const planLinks = ["SOLO", "TEAM", "BUSINESS"].map((plan) => `${siteConfig.signupUrl}?plan=${plan}&interval=12`);
+
 const fetchText = async (path: string) => (await fetch(new URL(path, `http://localhost:${process.env.PORT ?? 3100}`))).text();
 
 const allPages = ["/vi/pricing", "/en/pricing", ...legal.vi.map((p) => p.path), ...legal.en.map((p) => p.path)];
@@ -43,7 +45,11 @@ test.describe("legal pages and pricing", () => {
       for (const price of t.prices) await expect(page.locator("main")).toContainText(price);
       const buttons = page.locator("main").getByRole("link", { name: t.button });
       await expect(buttons.filter({ visible: true })).toHaveCount(3);
-      for (const href of await buttons.evaluateAll((links) => links.map((a) => a.getAttribute("href")))) expect(href).toBe(siteConfig.signupUrl);
+      // Each button carries its plan (LANDING-3 d); the table and the cards are both in the page, one of them hidden.
+      expect(await buttons.filter({ visible: true }).evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(planLinks);
+      expect(await buttons.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual([...planLinks, ...planLinks]);
+      // Free guests are not offered (CEO, 29/12/2026): not in the text, the metadata or the structured data.
+      expect(await page.content()).not.toMatch(/khách mời|guest/i);
       expect(await page.content()).not.toContain("{{");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
@@ -91,7 +97,7 @@ test.describe("legal pages and pricing", () => {
       }
       for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
       // Outside links are checked by address here (the test machine may have no internet access).
-      for (const href of external) expect(["https://paddle.net", "https://www.paddle.com/legal/checkout-buyer-terms", siteConfig.signupUrl], href).toContain(href);
+      for (const href of external) expect(["https://paddle.net", "https://www.paddle.com/legal/checkout-buyer-terms", siteConfig.signupUrl, ...planLinks], href).toContain(href);
       expect([...external]).toEqual(expect.arrayContaining(["https://paddle.net", "https://www.paddle.com/legal/checkout-buyer-terms"]));
     });
 
