@@ -47,7 +47,8 @@ test.describe("legal pages and pricing", () => {
       await expect(buttons.filter({ visible: true })).toHaveCount(3);
       // Each button carries its plan (LANDING-3 d); the table and the cards are both in the page, one of them hidden.
       expect(await buttons.filter({ visible: true }).evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual(planLinks);
-      expect(await buttons.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual([...planLinks, ...planLinks]);
+      const all = page.locator(`main a[href^="${siteConfig.signupUrl}"]`).filter({ hasText: t.button });
+      expect(await all.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual([...planLinks, ...planLinks]);
       // Free guests are not offered (CEO, 29/12/2026): not in the text, the metadata or the structured data.
       expect(await page.content()).not.toMatch(/khách mời|guest/i);
       expect(await page.content()).not.toContain("{{");

@@ -455,6 +455,11 @@ test.describe("UTM forwarding to the app", () => {
     await page.addInitScript(() => window.localStorage.setItem("elynto-stats-consent", "v1:yes"));
   }
 
+  /** Answers the notice first: on a phone it lies over the page's lower part, where the footer links are. */
+  async function essentialOnly(page: Page) {
+    await page.addInitScript(() => window.localStorage.setItem("elynto-stats-consent", "v1:no"));
+  }
+
   async function leftWith(leaving: string[]) {
     await expect.poll(() => leaving.length).toBeGreaterThan(0);
     const url = new URL(leaving[0]);
@@ -523,6 +528,7 @@ test.describe("UTM forwarding to the app", () => {
 
   test("the campaign stays in the address from page to page, up to a plan's button; nothing is stored", async ({ page }) => {
     const leaving = await stubApp(page);
+    await essentialOnly(page);
     await page.goto(`/vi?${CAMPAIGN}&fbclid=abc`);
     await page.locator('#site-footer a[href="/vi/pricing"]').first().click();
     await page.waitForURL(/\/vi\/pricing/);
@@ -540,6 +546,7 @@ test.describe("UTM forwarding to the app", () => {
   });
 
   test("without a campaign our own links are left as they are, and a section link does not reload the page", async ({ page }) => {
+    await essentialOnly(page);
     await page.goto("/en");
     await page.locator('#site-footer a[href="/en/pricing"]').first().click();
     await page.waitForURL(/\/en\/pricing/);
