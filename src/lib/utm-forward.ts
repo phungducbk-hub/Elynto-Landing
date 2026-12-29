@@ -11,6 +11,10 @@
  *   (`landing`, no query) and the referring site's HOST (`ref`). Later campaigns never replace it.
  * - Without that consent: nothing is stored, and any stored touch is removed. Links carry only the `utm_*` values
  *   of the page the visitor arrived on in this tab (they are already in the address the visitor followed).
+ * - Links to our own pages keep the `utm_*` values of THIS page's address (LANDING-3, 2026-12-29), with or without
+ *   consent, so the campaign is still in the address on the page where the visitor signs up. Only those five keys,
+ *   only when the address has them; the stored touch, `landing` and `ref` never go into our own addresses.
+ *   Nothing is stored for this.
  * - Consent given or withdrawn during the visit (the `elynto:statistics-choice` event) applies at once.
  *
  * Never kept or forwarded: click ids (`fbclid`, `gclid`), any other parameter, anything personal. Each value is
@@ -27,8 +31,8 @@ export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_conten
 /** The `localStorage` key — the same name as the app's own first-touch cookie. */
 export const FIRST_TOUCH_KEY = "ely_attr";
 export const FIRST_TOUCH_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
-/** The app's production hosts: beta.elynto.io today, app.elynto.io later (CEO answer, 2026-11-17). */
-export const APP_HOSTS: readonly string[] = ["beta.elynto.io", "app.elynto.io"];
+/** The app's production hosts: app.elynto.io, and beta.elynto.io for links written before the move. */
+export const APP_HOSTS: readonly string[] = ["app.elynto.io", "beta.elynto.io"];
 export const MAX_VALUE_LENGTH = 100;
 
 export type UtmForwardConfig = {
@@ -185,8 +189,13 @@ export function utmForwardBoot(config: UtmForwardConfig, env?: UtmForwardEnv): v
     return null;
   };
 
-  /** The link with the values appended, or null: not http(s), not exactly an app host, or nothing to add. */
-  const decorate = function (href: string, touch: Record<string, string | number>): string | null {
+  /** The link with the values appended, or null: not http(s), not a link to add to, or nothing to add. */
+  const decorate = function (
+    href: string,
+    touch: Record<string, string | number>,
+    isTarget: (url: URL) => boolean,
+    keys: readonly string[],
+  ): string | null {
     let url: URL;
     try {
       url = new URL(href);
@@ -194,24 +203,36 @@ export function utmForwardBoot(config: UtmForwardConfig, env?: UtmForwardEnv): v
       return null;
     }
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    if (config.appHosts.indexOf(url.hostname.toLowerCase()) === -1) return null;
+    if (!isTarget(url)) return null;
     let changed = false;
-    for (let i = 0; i < forwarded.length; i += 1) {
-      const value = touch[forwarded[i]];
-      if (typeof value !== "string" || url.searchParams.has(forwarded[i])) continue;
-      url.searchParams.set(forwarded[i], value);
+    for (let i = 0; i < keys.length; i += 1) {
+      const value = touch[keys[i]];
+      if (typeof value !== "string" || url.searchParams.has(keys[i])) continue;
+      url.searchParams.set(keys[i], value);
       changed = true;
     }
     return changed ? url.toString() : null;
+  };
+  const isApp = function (url: URL): boolean {
+    return config.appHosts.indexOf(url.hostname.toLowerCase()) !== -1;
+  };
+  /** Our own pages: the same host and port as this page. */
+  const isOwn = function (url: URL): boolean {
+    return url.host === w.location.host;
   };
 
   const onClick = function (event: { target?: unknown }): void {
     const target = event.target as { closest?: (selector: string) => { href: string } | null } | null;
     const anchor = target && typeof target.closest === "function" ? target.closest("a[href]") : null;
     if (!anchor) return;
+    const own = utmOnly === null ? null : decorate(anchor.href, utmOnly, isOwn, config.utmKeys);
+    if (own !== null) {
+      anchor.href = own;
+      return;
+    }
     const touch = current();
     if (touch === null) return;
-    const next = decorate(anchor.href, touch);
+    const next = decorate(anchor.href, touch, isApp, forwarded);
     if (next !== null) anchor.href = next;
   };
 

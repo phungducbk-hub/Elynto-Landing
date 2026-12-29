@@ -51,6 +51,7 @@ function page({
   pathname = '/vi',
   referrer = '',
   hostname = 'elynto.io',
+  host = hostname,
   storage = new Map(),
   consent = null,
   gpc = false,
@@ -75,7 +76,7 @@ function page({
     },
   };
   const window = {
-    location: { search, pathname, hostname },
+    location: { search, pathname, hostname, host },
     localStorage,
     addEventListener: (type, fn) => ((listeners.window[type] ??= []).push(fn)),
   };
@@ -106,12 +107,12 @@ const boot = (p) => utmForwardBoot(config, p.env);
 const stored = (p) => (p.storage.has(FIRST_TOUCH_KEY) ? JSON.parse(p.storage.get(FIRST_TOUCH_KEY)) : null);
 const params = (href) => Object.fromEntries(new URL(href).searchParams);
 const AD = '?utm_source=facebook&utm_medium=paid_social&utm_campaign=202611_launch&utm_content=video_a&utm_term=crm&fbclid=abc&gclid=x&email=a@b.c';
-const SIGNUP = 'https://beta.elynto.io/sign-up';
+const SIGNUP = 'https://app.elynto.io/sign-up';
 
 test('the key, the lifetime, the hosts and the five keys match the app; consent values come from the site', () => {
   assert.equal(FIRST_TOUCH_KEY, 'ely_attr');
   assert.equal(FIRST_TOUCH_MAX_AGE_MS, 30 * 24 * 3600 * 1000);
-  assert.deepEqual([...APP_HOSTS], ['beta.elynto.io', 'app.elynto.io']);
+  assert.deepEqual([...APP_HOSTS], ['app.elynto.io', 'beta.elynto.io']);
   assert.deepEqual([...UTM_KEYS], ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']);
   assert.deepEqual([STATS_CONSENT_YES, STATS_CONSENT_NO], ['v1:yes', 'v1:no']);
 });
@@ -246,7 +247,6 @@ test('only http(s) links to exactly an app host are changed, never a parameter t
   assert.equal(p.click('https://BETA.elynto.io/x').startsWith('https://beta.elynto.io/x?utm_source=facebook'), true);
   assert.equal(p.click(SIGNUP, 'auxclick').includes('utm_source=facebook'), true, 'a middle-click too');
   for (const href of [
-    'https://elynto.io/vi/pricing',
     'https://evil.example/?next=beta.elynto.io',
     'https://beta.elynto.io.evil.example/sign-up',
     'mailto:hello@elynto.io',
@@ -254,6 +254,60 @@ test('only http(s) links to exactly an app host are changed, never a parameter t
     'not a url',
     'https://beta.elynto.io/sign-up?utm_source=x&utm_campaign=y&landing=%2F',
   ]) {
+    assert.equal(p.click(href), href, href);
+  }
+});
+
+test('links to our own pages keep the five utm values of this address, with or without consent, and store nothing', () => {
+  for (const consent of [null, STATS_CONSENT_NO, STATS_CONSENT_YES]) {
+    const p = page({ search: AD, referrer: 'https://l.facebook.com/', consent });
+    boot(p);
+    const before = JSON.stringify([...p.storage]);
+    const next = p.click('https://elynto.io/vi/pricing#faq');
+    assert.deepEqual(params(next), {
+      utm_source: 'facebook',
+      utm_medium: 'paid_social',
+      utm_campaign: '202611_launch',
+      utm_content: 'video_a',
+      utm_term: 'crm',
+    }, String(consent));
+    assert.equal(next.startsWith('https://elynto.io/vi/pricing?') && next.endsWith('#faq'), true);
+    assert.equal(JSON.stringify([...p.storage]), before, 'the click stores nothing');
+  }
+});
+
+test('the campaign survives page after page up to the sign-up link', () => {
+  let search = '?utm_source=zalo&utm_campaign=tet&fbclid=abc';
+  for (const path of ['/vi/pricing', '/vi/features/plan', '/en/terms']) {
+    const p = page({ search });
+    boot(p);
+    search = new URL(p.click(`https://elynto.io${path}`)).search;
+  }
+  assert.equal(search, '?utm_source=zalo&utm_campaign=tet');
+  const last = page({ search });
+  boot(last);
+  assert.deepEqual(params(last.click(`${SIGNUP}?plan=TEAM&interval=12`)), {
+    plan: 'TEAM', interval: '12', utm_source: 'zalo', utm_campaign: 'tet',
+  });
+});
+
+test('nothing is added to our own links when no campaign is in the address, even with a stored one', () => {
+  const kept = JSON.stringify({ ts: NOW - 1000, utm_source: 'tiktok', landing: '/en' });
+  const p = page({ storage: new Map([[FIRST_TOUCH_KEY, kept]]), consent: STATS_CONSENT_YES });
+  boot(p);
+  assert.equal(p.click('https://elynto.io/vi/pricing'), 'https://elynto.io/vi/pricing');
+  assert.equal(params(p.click(SIGNUP)).utm_source, 'tiktok', 'the app link still carries it');
+  const other = page({ search: '?ref=x&fbclid=abc' });
+  boot(other);
+  assert.equal(other.click('https://elynto.io/vi/pricing'), 'https://elynto.io/vi/pricing');
+});
+
+test('own links: a value already there stays; another host, port or protocol is not ours', () => {
+  const p = page({ search: '?utm_source=facebook', host: 'localhost:3100', hostname: 'localhost' });
+  boot(p);
+  assert.equal(p.click('http://localhost:3100/en?utm_source=news'), 'http://localhost:3100/en?utm_source=news');
+  assert.equal(p.click('http://localhost:3100/en', 'auxclick'), 'http://localhost:3100/en?utm_source=facebook');
+  for (const href of ['http://localhost:3200/en', 'https://elynto.io.evil.example/', 'https://help.elynto.io/', 'mailto:a@localhost', 'tel:+84']) {
     assert.equal(p.click(href), href, href);
   }
 });
