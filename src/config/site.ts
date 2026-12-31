@@ -3,10 +3,13 @@ function envOr(value: string | undefined, fallback: string) {
   return trimmed ? trimmed : fallback;
 }
 
-/** Older deployments used the beta root for both actions; keep their env overrides working. */
+/** The app's address. It was beta.elynto.io before; an env override with either root alone still gets its path. */
+const APP_ORIGIN = "https://app.elynto.io";
+const APP_ROOTS = [APP_ORIGIN, "https://beta.elynto.io"];
+
 function authUrl(value: string | undefined, path: "/sign-up" | "/sign-in") {
-  const url = new URL(envOr(value, `https://beta.elynto.io${path}`));
-  if (url.origin === "https://beta.elynto.io" && url.pathname === "/") url.pathname = path;
+  const url = new URL(envOr(value, `${APP_ORIGIN}${path}`));
+  if (APP_ROOTS.includes(url.origin) && url.pathname === "/") url.pathname = path;
   return url.toString();
 }
 
